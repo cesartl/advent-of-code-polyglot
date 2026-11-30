@@ -219,7 +219,7 @@ object Day17 {
         val intCodeState = Day9.IntCodeState(intCode = newIntCode, input = {
             println("output: ${output.size}")
             val n = iterator.next().toLong()
-            println("sending $n (${n.toChar()})")
+            println("sending $n (${n.toInt().toChar()})")
             n
         }, output = {
             if (it == 88L) {
@@ -275,7 +275,7 @@ object Day17 {
         lateinit var robot: Robot
 
         val intCodeState = Day9.IntCodeState(intCode = intCode.copyOf(9999), output = {
-            when (it.toChar()) {
+            when (it.toInt().toChar()) {
                 '#' -> {
                     grid[Point(x.getAndIncrement(), y.get())] = Tile.Scaffold
                 }
@@ -299,7 +299,7 @@ object Day17 {
                     x.set(0)
                 }
                 else -> {
-                    throw IllegalArgumentException("Unknown ASCII $it (${it.toChar()}")
+                    throw IllegalArgumentException("Unknown ASCII $it (${it.toInt().toChar()}")
                 }
             }
         })
