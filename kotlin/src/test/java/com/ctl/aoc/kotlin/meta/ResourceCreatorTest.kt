@@ -6,6 +6,6 @@ internal class ResourceCreatorTest {
 
     @Test
     fun createObjectFile() {
-        ResourceCreator.createResources(2025)
+        ResourceCreator.createResources(2026)
     }
 }

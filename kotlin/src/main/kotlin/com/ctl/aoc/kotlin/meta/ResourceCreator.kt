@@ -11,7 +11,7 @@ object ResourceCreator {
         get() = Paths.get("").toAbsolutePath().toString()
 
     fun createResources(year: Int) {
-        (1 until 26).forEach { day -> createResources(year, day) }
+        (1 until 12).forEach { day -> createResources(year, day) }
     }
 
     private fun createResources(year: Int, day: Int) {
