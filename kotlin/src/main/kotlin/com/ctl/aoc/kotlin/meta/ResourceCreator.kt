@@ -44,7 +44,7 @@ object ResourceCreator {
         val replaced = content.replace("_YEAR_", year.toString())
             .replace("_DAY_", day.toString())
 
-        val directory = File("$root/src/test/java/com/ctl/aoc/kotlin/y$year")
+        val directory = File("$root/src/test/kotlin/com/ctl/aoc/kotlin/y$year")
         if (!directory.exists()) {
             directory.mkdirs();
         }

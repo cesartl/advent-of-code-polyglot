@@ -1,7 +1,5 @@
 package com.ctl.aoc.kotlin.y2022
 
-import tornadofx.*
-
 private typealias Worry = Long
 
 object Day11 {
@@ -25,11 +23,7 @@ object Day11 {
         val opString = lines[2].split("=")[1].trim().split(" ")
 
         val operation: (Worry) -> Worry = {
-            val b = if (opString[2].isInt()) {
-                opString[2].toLong()
-            } else {
-                it
-            }
+            val b = opString[2].toIntOrNull()?.toLong() ?: it
             when (opString[1]) {
                 "*" -> it * b
                 "+" -> it + b
