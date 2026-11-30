@@ -1,5 +1,6 @@
 package com.ctl.aoc.kotlin.utils
 
+import java.io.IOException
 import java.io.InputStream
 import java.net.URI
 import java.net.http.HttpClient
@@ -18,7 +19,12 @@ object DownloadUtils {
                 .header("cookie", cookiesString)
                 .GET()
                 .build()
-        return httpClient.send(get, HttpResponse.BodyHandlers.ofInputStream())
-                .body()
+        val response = httpClient.send(get, HttpResponse.BodyHandlers.ofInputStream())
+        if (response.statusCode() != 200) {
+            response.body().use {
+                throw IOException("Could not download $url (HTTP ${response.statusCode()})")
+            }
+        }
+        return response.body()
     }
 }

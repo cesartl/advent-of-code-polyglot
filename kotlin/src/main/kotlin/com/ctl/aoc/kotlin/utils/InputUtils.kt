@@ -5,6 +5,7 @@ import java.io.Reader
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
 import java.util.*
 
 object InputUtils {
@@ -81,13 +82,17 @@ object InputUtils {
         val resourcePath = resourcePath(year, day)
         if (!Files.exists(resourcePath)) {
             println("Input for y$year d$day doesn't exist. Downloading from adventofcode.com")
-            //https://adventofcode.com/2021/day/1/input3
             val url = "https://adventofcode.com/$year/day/$day/input"
             val cookies = secrets.filterKeys { it == "session" }
+            Files.createDirectories(resourcePath.parent)
             DownloadUtils.downloadFile(url, cookies).use { input ->
-                resourcePath.toFile().outputStream().use { output ->
-                    val bytes = input.transferTo(output)
+                val temporaryFile = Files.createTempFile(resourcePath.parent, "day$day-", ".tmp")
+                try {
+                    val bytes = Files.copy(input, temporaryFile, StandardCopyOption.REPLACE_EXISTING)
+                    Files.move(temporaryFile, resourcePath, StandardCopyOption.ATOMIC_MOVE)
                     println("Downloaded $bytes bytes to ${resourcePath.toAbsolutePath()}")
+                } finally {
+                    Files.deleteIfExists(temporaryFile)
                 }
             }
         }
