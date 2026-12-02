@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Assertions.*
 
 internal class Day2Test {
 
-    val puzzleInput = InputUtils.downloadAndGetLines(2026, 2)
+    val puzzleInput = InputUtils.downloadAndGetString(2026, 2)
 
-    val example = """foo""".lineSequence()
+    val example = """obbvb"""
 
     @Test
     fun solve1() {
@@ -19,7 +19,9 @@ internal class Day2Test {
 
     @Test
     fun solve2() {
-        println(Day2.solve2(example))
+        println(Day2.solve2("vrvbvg"))
+        println(Day2.solve2("groovyyoyo"))
+        println(Day2.solve2("roygbvroygbvroygbv"))
         println(Day2.solve2(puzzleInput))
     }
 }
