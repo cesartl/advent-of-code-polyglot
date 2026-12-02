@@ -7,7 +7,16 @@ val <T> List<T>.head: T
     get() = first()
 
 
-fun <T> List<T>.frequency() = Lists.frequency(this)
+fun <T> Iterable<T>.frequency() = Lists.frequency(this)
+
+fun <T> Sequence<T>.frequency(): Map<T, Int> {
+    val sequence = this
+    return Lists.frequency(object : Iterable<T> {
+        override fun iterator(): Iterator<T> {
+            return sequence.iterator()
+        }
+    })
+}
 
 
 fun <T> List<T>.mostFrequent(): T? {
@@ -112,9 +121,9 @@ object Lists {
         return go(collection, collection)
     }
 
-    fun <T> frequency(list: List<T>): Map<T, Int> {
+    fun <T> frequency(iterable: Iterable<T>): Map<T, Int> {
         val map = mutableMapOf<T, Int>()
-        list.forEach {
+        iterable.forEach {
             map[it] = (map[it] ?: 0) + 1
         }
         return map
