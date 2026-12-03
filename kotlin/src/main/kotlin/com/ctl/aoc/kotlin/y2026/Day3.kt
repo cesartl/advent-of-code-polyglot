@@ -28,15 +28,10 @@ object Day3 {
     }
 
     private fun count(grid: Grid<Char>, candidates: (Position) -> Sequence<List<Position>>): Int {
-        val queue = ArrayDeque<Position>()
-        queue.addAll(grid.map.keys)
-        var count = 0
-        var current: Position
-        while (queue.isNotEmpty()) {
-            current = queue.removeFirst()
-            count += candidates(current).count { candidates -> grid.map.keys.containsAll(candidates) }
+        val trees = grid.map.keys
+        return trees.sumOf { current ->
+            candidates(current).count { trees.containsAll(it) }
         }
-        return count;
     }
 }
 
@@ -63,7 +58,7 @@ private fun Grid<Char>.allCandidates(current: Position): Sequence<List<Position>
             (1..maxX).forEach { x ->
                 val v = Position(x, y)
                 val r = v.rotate270()
-                yield(listOf(current, current + v, current + r, current + r + v))
+                yield(listOf(current + v, current + r, current + r + v))
             }
         }
     }
