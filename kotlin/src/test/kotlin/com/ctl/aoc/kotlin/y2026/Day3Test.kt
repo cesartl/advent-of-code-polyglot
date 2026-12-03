@@ -9,12 +9,18 @@ internal class Day3Test {
 
     val puzzleInput = InputUtils.downloadAndGetLines(2026, 3)
 
-    val example = """foo""".lineSequence()
+    val example = """#####
+#####
+#####
+#####
+#####
+""".lineSequence()
 
     @Test
     fun solve1() {
         println(Day3.solve1(example))
         println(Day3.solve1(puzzleInput))
+        //>262
     }
 
     @Test
