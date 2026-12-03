@@ -14,29 +14,7 @@ object Day3 {
                 else -> it
             }
         }
-        return countSquares(grid)
-    }
-
-    private fun countSquares(grid: Grid<Char>): Int {
-        val queue = ArrayDeque<Position>()
-        queue.addAll(grid.map.keys)
-
-        var squareCount = 0
-        var current: Position
-        while (queue.isNotEmpty()) {
-            current = queue.removeFirst()
-            val maxX = grid.xRange.last - current.x
-            val maxY = grid.yRange.last - current.y
-            val m = min(maxX, maxY)
-            (1..m).forEach { d ->
-                val corners = listOf(Position(d, 0), Position(0, d), Position(d, d)).map { it + current }
-                if (grid.map.keys.containsAll(corners)) {
-                    squareCount++
-                }
-
-            }
-        }
-        return squareCount
+        return count(grid) { grid.squareCandidates(it) }
     }
 
     fun solve2(input: Sequence<String>): Int {
@@ -46,30 +24,47 @@ object Day3 {
                 else -> it
             }
         }
-        return countRotated(grid) + countSquares(grid)
+        return count(grid) { grid.allCandidates(it) }
     }
 
-    private fun countRotated(grid: Grid<Char>): Int {
+    private fun count(grid: Grid<Char>, candidates: (Position) -> Sequence<List<Position>>): Int {
         val queue = ArrayDeque<Position>()
         queue.addAll(grid.map.keys)
-
-        var squareCount = 0
+        var count = 0
         var current: Position
         while (queue.isNotEmpty()) {
             current = queue.removeFirst()
-            val maxX = grid.xRange.last - current.x
-            val maxY = grid.yRange.last - current.y
-            (1..maxY).forEach { y ->
-                (1..maxX).forEach { x ->
-                    val v = Position(x, y)
-                    val r = v.rotate270()
-                    val corners = listOf(current, current + v, current + r, current + r + v)
-                    if (grid.map.keys.containsAll(corners)) {
-                        squareCount++
-                    }
-                }
+            count += candidates(current).count { candidates -> grid.map.keys.containsAll(candidates) }
+        }
+        return count;
+    }
+}
+
+private fun Grid<Char>.squareCandidates(current: Position): Sequence<List<Position>> {
+    val grid = this
+    return sequence {
+        val maxX = grid.xRange.last - current.x
+        val maxY = grid.yRange.last - current.y
+        val m = min(maxX, maxY)
+        (1..m).forEach { d ->
+            listOf(Position(d, 0), Position(0, d), Position(d, d)).map { it + current }.run {
+                yield(this)
             }
         }
-        return squareCount
+    }
+}
+
+private fun Grid<Char>.allCandidates(current: Position): Sequence<List<Position>> {
+    val grid = this
+    return sequence {
+        val maxX = grid.xRange.last - current.x
+        val maxY = grid.yRange.last - current.y
+        (0..maxY).forEach { y ->
+            (1..maxX).forEach { x ->
+                val v = Position(x, y)
+                val r = v.rotate270()
+                yield(listOf(current, current + v, current + r, current + r + v))
+            }
+        }
     }
 }
