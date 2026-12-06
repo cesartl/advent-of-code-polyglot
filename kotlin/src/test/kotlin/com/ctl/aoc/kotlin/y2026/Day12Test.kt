@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions.*
 
 internal class Day12Test {
 
-    val puzzleInput = InputUtils.downloadAndGetLines(2026, 12)
+    val puzzleInput by lazy { InputUtils.downloadAndGetLines(2026, 12) }
 
     val example = """foo""".lineSequence()
 
