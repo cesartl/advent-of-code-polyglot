@@ -62,6 +62,11 @@ fun <T> traversal(
 class Graph<T> {
     val adjacencyMap: HashMap<T, HashSet<T>> = HashMap()
     val incomingMap: HashMap<T, HashSet<T>> = HashMap()
+    val allNodes: Set<T> by lazy {
+        adjacencyMap.keys + incomingMap.keys
+    }
+
+    fun allNodes(): Sequence<T> = allNodes.asSequence()
 
     fun copy(): Graph<T> {
         val copy = Graph<T>()
