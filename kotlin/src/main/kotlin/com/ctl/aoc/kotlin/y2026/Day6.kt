@@ -22,7 +22,13 @@ object Day6 {
 
     fun solve2(input: Sequence<String>): Position {
         val grid: Map<Int, Position> = buildGrid(input)
-        return rotateAndFind(grid, 2026)
+        val answer = rotateAndFind(grid, 2026)
+        if(answer!= null){
+            return answer
+        }
+        //we need to flip the grip
+        val flipped = grid.mapValues { (_, p) -> Position(p.y, p.x) }
+        return rotateAndFind(flipped, 2026) ?: error("Could not find center")
     }
 
     fun buildGrid(input: Sequence<String>): Map<Int, Position> {
@@ -48,8 +54,8 @@ object Day6 {
         val cornerPositions = mapOf(
             origin to Position(0, 0),
             opposite to Position(span, span),
-            yCorner to Position(0, span),
-            xCorner to Position(span, 0)
+            xCorner to Position(0, span),
+            yCorner to Position(span, 0)
         )
 
         val positions = mutableMapOf<Int, Position>()
@@ -77,21 +83,22 @@ object Day6 {
         return positions
     }
 
-    fun rotateAndFind(positions: Map<Int, Position>, target: Int): Position {
+    fun rotateAndFind(positions: Map<Int, Position>, target: Int): Position? {
         val anchors = mapOf(1 to Position(47, 30), 2 to Position(29, 59), 3 to Position(56, 35))
         val rotations: List<(Position) -> Position> = listOf(
             { it },
             Position::rotate90,
             Position::rotate180,
-            Position::rotate270
+            Position::rotate270,
         )
         for (rotate in rotations) {
+            println("trying to rotate ${rotate(Position(1, 2))}")
             val offset = anchors.getValue(1) - rotate(positions.getValue(1))
             if (anchors.all { (id, target) -> rotate(positions.getValue(id)) + offset == target }) {
                 return rotate(positions.getValue(target)) + offset
             }
         }
-        error("No quarter-turn aligns all three lights")
+        return null
     }
 
     fun buildGraph(input: Sequence<String>): Graph<Int> {
