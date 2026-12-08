@@ -11,53 +11,50 @@ object Day8 {
     fun solve1(input: Sequence<String>): String {
         val (seed, start, length) = parseInput(input)
         val totalLength = start + length
-        println("seed = $seed")
-//        passwords(seed).zipWithNext()
-//            .take(20)
-//            .forEach { (a, b) ->
-//                println(b.length - a.length - seed.length)
-//            }
-
         val password = passwords(seed)
             .onEach { println(it.length - seed.length) }
             .first { it.length >= totalLength }
         return password.substring(start - 1, start + length - 1)
     }
 
-    fun solve2(input: Sequence<String>): Int {
+    fun solve2(input: Sequence<String>): String {
         val (seed, start, length) = parseInput(input)
-        val realStart = 100000000000000L + start
-        inferCharAt(seed, realStart)
-        TODO()
+        val realStart = 100000000000000L + start - 1
+        return (0 until length).map {
+            inferCharAt(seed, realStart + it)
+        }.joinToString("")
     }
 
     private fun inferCharAt(seed: String, idx: Long): Char {
+        if (idx < 0) {
+            error("")
+        }
         if (idx < seed.length) {
             return seed[idx.toInt()]
         }
+        val appendedIdx = idx - seed.length
         var iUpper = 1L
         val f = { n: Long -> n * (n + 1) / 2 }
-        while (f(iUpper) < idx) {
+        while (f(iUpper) <= appendedIdx) {
             iUpper *= 2
         }
-        val i = binary(1, iUpper, f)
-        println(i)
-        println(f(i-1))
-        println(idx)
-        println(f(i))
-        TODO()
+        //i is the step
+        val i = binary(appendedIdx, 1, iUpper, f)
+        val endIdx = f(i)
+        val k = endIdx - appendedIdx - 1
+        return inferCharAt(seed, i - 1 + k)
     }
 
-    private fun binary(low: Long, high: Long, f: (Long) -> Long): Long {
+    private fun binary(idx: Long, low: Long, high: Long, f: (Long) -> Long): Long {
         if (low > high) {
-            return high
+            return low
         }
         val mid = (low + high) / 2
         val result = f(mid)
-        return if (result == -1L) {
-            binary(low, mid - 1, f)
+        return if (result > idx) {
+            binary(idx, low, mid - 1, f)
         } else {
-            binary(mid + 1, high, f)
+            binary(idx, mid + 1, high, f)
         }
     }
 
