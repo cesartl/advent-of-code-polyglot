@@ -1,88 +1,147 @@
 package com.ctl.aoc.kotlin.y2026
 
 import com.ctl.aoc.kotlin.utils.BuildOrder
+import com.ctl.aoc.kotlin.utils.Graph
 import com.ctl.aoc.kotlin.utils.Position
-import com.ctl.aoc.kotlin.utils.pairs
+import com.ctl.aoc.kotlin.utils.buildOrder
+import kotlin.collections.getValue
+import kotlin.math.abs
 
 object Day7 {
     sealed class Location {
-        data class Exact(val position: Position) : Location()
-        data class Relative(val relativeTo: String, val offset: Position) : Location()
-        data class Between(val target1: String, val target2: String) : Location()
+        abstract val source: String
+
+        data class Exact(override val source: String, val position: Position) : Location()
+        data class Relative(override val source: String, val relativeTo: String, val offset: Position) : Location()
+        data class Between(override val source: String, val target1: String, val target2: String) : Location()
     }
 
-    fun parse(input: Sequence<String>): Map<String, Location> = input.associate { line ->
+    data class Equation(
+        val coefficients: Map<String, Long>,
+        val rhsX: Long,
+        val rhsY: Long,
+    )
+
+    private fun Location.toEquation(): Equation = when (this) {
+        is Location.Exact -> Equation(
+            coefficients = mapOf(this.source to 1L),
+            rhsX = this.position.x.toLong(),
+            rhsY = this.position.y.toLong()
+        )
+
+        is Location.Relative -> Equation(
+            coefficients = mapOf(this.source to 1L, this.relativeTo to -1L),
+            rhsX = this.offset.x.toLong(),
+            rhsY = this.offset.y.toLong()
+        )
+
+        is Location.Between -> Equation(
+            coefficients = mapOf(this.source to 2L, this.target1 to -1L, this.target2 to -1L),
+            rhsX = 0L,
+            rhsY = 0L
+        )
+    }
+
+    fun solve1(input: Sequence<String>): Position {
+        val locations = parse(input)
+        return solve(locations, "SHOVEL")
+    }
+
+    fun solve2(input: Sequence<String>): Position {
+        val locations = parse(input)
+        return solve(locations, "X")
+    }
+
+    private fun solve(locations: List<Location>, variable: String): Position {
+        val equations = locations.map { it.toEquation() }.toMutableList()
+        while (true) {
+            val solved = equations.firstOrNull {
+                it.coefficients.keys == setOf(variable)
+            }
+            if (solved != null) {
+                val coefficient = solved.coefficients.getValue(variable)
+                check(solved.rhsX % coefficient == 0L && solved.rhsY % coefficient == 0L)
+                return Position(
+                    Math.toIntExact(solved.rhsX / coefficient),
+                    Math.toIntExact(solved.rhsY / coefficient),
+                )
+            }
+
+            val pivotIdx = equations.indices
+                .filter { i ->
+                    equations[i].coefficients.any { (name, coeff) ->
+                        name != variable && (coeff == 1L || coeff == -1L)
+                    }
+                }
+                .minByOrNull { i -> equations[i].coefficients.size }
+
+            val selectedPivotIdx = pivotIdx ?: equations.indices
+                .filter { i -> equations[i].coefficients.keys.any { it != variable } }
+                .minByOrNull { i -> equations[i].coefficients.size }
+            ?: error("Could not determine $variable")
+
+            val pivot = equations.removeAt(selectedPivotIdx)
+
+            val pivotVariable = pivot.coefficients.entries.first { (name, coeff) ->
+                name != variable && (pivotIdx == null || coeff == 1L || coeff == -1L)
+            }.key
+            equations.indices.forEach { i ->
+                val equation = equations[i]
+                val rowCoeff = equation.coefficients[pivotVariable] ?: return@forEach
+                val pivotCoeff = pivot.coefficients.getValue(pivotVariable)
+                val rowMultiplier = pivotCoeff
+                val pivotMultiplier = rowCoeff
+
+                val coefficients = (equation.coefficients.keys + pivot.coefficients.keys)
+                    .associateWith { name ->
+                        val rowTerm = equation.coefficients[name] ?: 0L
+                        val pivotTerm = pivot.coefficients[name] ?: 0L
+                        rowMultiplier * rowTerm - pivotMultiplier * pivotTerm
+                    }
+                    .filterValues { it != 0L }
+
+                val rhsX = rowMultiplier * equation.rhsX - pivotMultiplier * pivot.rhsX
+                val rhsY = rowMultiplier * equation.rhsY - pivotMultiplier * pivot.rhsY
+                val divisor = coefficients.values.fold(gcd(rhsX, rhsY), ::gcd)
+                equations[i] = if (divisor > 1L) {
+                    Equation(
+                        coefficients = coefficients.mapValues { (_, coefficient) -> coefficient / divisor },
+                        rhsX = rhsX / divisor,
+                        rhsY = rhsY / divisor,
+                    )
+                } else {
+                    Equation(coefficients, rhsX, rhsY)
+                }
+            }
+        }
+    }
+
+    private tailrec fun gcd(a: Long, b: Long): Long =
+        if (b == 0L) abs(a) else gcd(b, a % b)
+
+    private fun parse(input: Sequence<String>): List<Location> = input.map { line ->
         val (name, description) = line.split(" is ", limit = 2)
-        val location = when {
+        when {
             description.startsWith("at ") -> {
-                Location.Exact(parsePosition(description.removePrefix("at ")))
+                Location.Exact(name, parsePosition(description.removePrefix("at ")))
             }
 
             description.startsWith("between ") -> {
                 val (first, second) = description.removePrefix("between ").split(" and ", limit = 2)
-                Location.Between(first, second)
+                Location.Between(name, first, second)
             }
 
             else -> {
                 val (offset, relativeTo) = description.split(" from ", limit = 2)
-                Location.Relative(relativeTo, parsePosition(offset))
+                val p = parsePosition(offset)
+                Location.Relative(name, relativeTo, p)
             }
+
         }
-        name to location
-    }
+    }.toList()
 
     private fun parsePosition(coordinates: String): Position {
         val (x, y) = coordinates.split(',')
         return Position(x.toInt(), y.toInt())
     }
-
-    fun resolutionOrder(locations: Map<String, Location>): List<String> {
-        val dependencies = locations.flatMap { (name, location) ->
-            location.dependencies().filter { it in locations }.map { it to name }
-        }
-        return BuildOrder.buildOrder(locations.keys, dependencies)
-    }
-
-    private fun Location.dependencies(): List<String> = when (this) {
-        is Location.Exact -> emptyList()
-        is Location.Relative -> listOf(relativeTo)
-        is Location.Between -> listOf(target1, target2)
-    }
-
-    fun resolveAll(locations: Map<String, Location>): Map<String, Position> {
-        val resolved = mutableMapOf<String, Position>()
-        for (name in resolutionOrder(locations)) {
-            val position = locations.getValue(name).resolve(resolved) ?: continue
-            resolved[name] = position
-        }
-        return resolved
-    }
-
-    private fun Location.resolve(resolved: Map<String, Position>): Position? {
-        if (dependencies().any { it !in resolved }) return null
-
-        return when (this) {
-            is Location.Exact -> position
-            is Location.Relative -> resolved.getValue(relativeTo) + offset
-            is Location.Between -> {
-                val first = resolved.getValue(target1)
-                val second = resolved.getValue(target2)
-                Position(
-                    ((first.x.toLong() + second.x) / 2).toInt(),
-                    ((first.y.toLong() + second.y) / 2).toInt()
-                )
-            }
-        }
-    }
-
-    fun solve1(input: Sequence<String>): Position {
-        val locations = parse(input)
-        return resolveAll(locations).getValue("X")
-    }
-
-    fun solve2(input: Sequence<String>): Int {
-        val resolvedMap: Map<String, Position> = resolveAll(parse(input))
-        return 0
-    }
-
 }

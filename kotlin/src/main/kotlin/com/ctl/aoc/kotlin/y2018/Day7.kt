@@ -18,9 +18,7 @@ object Day7 {
     fun solve1(lines: Sequence<String>): String {
         val steps = lines.map { parse(it) }.toList()
 
-        val allNodes = steps.flatMap { listOf(it.first, it.second) }.toSet()
-
-        val inOrder = BuildOrder.buildOrder(allNodes, steps)
+        val inOrder = BuildOrder.buildOrder(steps)
         return inOrder.joinToString("")
     }
 

@@ -1,13 +1,22 @@
 package com.ctl.aoc.kotlin.utils
 
+fun <T> Graph<T>.buildOrder(): List<T> where T : Comparable<T> {
+    val g: Graph<T> = this
+    return BuildOrder.buildOrder(g)
+}
+
 object BuildOrder {
 
-    fun <T> buildOrder(nodes: Collection<T>, dependencies: List<Pair<T, T>>): List<T>
+    fun <T> buildOrder(dependencies: List<Pair<T, T>>): List<T>
             where T : Comparable<T> {
         val g: Graph<T> = Graph()
         dependencies.forEach { g.addDirectedEdge(it.first, it.second) }
 
-        var remaining = nodes
+        return buildOrder(g)
+    }
+
+    fun <T> buildOrder(g: Graph<T>): List<T> where T : Comparable<T> {
+        var remaining: Collection<T> = g.allNodes().toSet()
         val result = mutableListOf<T>()
 
         while (remaining.isNotEmpty()) {

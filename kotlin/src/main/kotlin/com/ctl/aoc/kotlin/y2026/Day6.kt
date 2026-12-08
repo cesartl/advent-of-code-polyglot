@@ -8,11 +8,11 @@ object Day6 {
 
     fun solve1(input: Sequence<String>): Int {
         val graph = buildGraph(input)
-        val corners = graph.allNodes
+        val corners = graph.allNodes()
             .filter { node -> graph.outgoingNodes(node).size == 2 }
             .toList()
         val cornerDistances: List<Map<Int, Long>> = corners.map { graph.dijkstra(it, end = null).steps }
-        return graph.allNodes
+        return graph.allNodes()
             .find { node ->
                 //The center node should be the only node equidistant from all corners
                 cornerDistances.map { distances -> distances[node] }
@@ -33,7 +33,7 @@ object Day6 {
 
     fun buildGrid(input: Sequence<String>): Map<Int, Position> {
         val graph = buildGraph(input)
-        val corners = graph.allNodes
+        val corners = graph.allNodes()
             .filter { node -> graph.outgoingNodes(node).size == 2 }
             .toList()
         val cornerDistances: Map<Int, Map<Int, Long>> = corners.associateWith { graph.dijkstra(it, end = null).steps }
@@ -79,7 +79,7 @@ object Day6 {
                 check(positions.put(node, current) == null) { "Node $node matched multiple positions" }
             }
         }
-        check(positions.size == graph.allNodes.size) { "Expected a position for every node" }
+        check(positions.size == graph.allNodes().count()) { "Expected a position for every node" }
         return positions
     }
 
