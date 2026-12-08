@@ -1,11 +1,82 @@
 package com.ctl.aoc.kotlin.y2026
 
+
 object Day8 {
-    fun solve1(input: Sequence<String>): Int {
-        TODO()
+    data class Spec(
+        val seed: String,
+        val start: Int,
+        val length: Int
+    )
+
+    fun solve1(input: Sequence<String>): String {
+        val (seed, start, length) = parseInput(input)
+        val totalLength = start + length
+        println("seed = $seed")
+//        passwords(seed).zipWithNext()
+//            .take(20)
+//            .forEach { (a, b) ->
+//                println(b.length - a.length - seed.length)
+//            }
+
+        val password = passwords(seed)
+            .onEach { println(it.length - seed.length) }
+            .first { it.length >= totalLength }
+        return password.substring(start - 1, start + length - 1)
     }
 
     fun solve2(input: Sequence<String>): Int {
+        val (seed, start, length) = parseInput(input)
+        val realStart = 100000000000000L + start
+        inferCharAt(seed, realStart)
         TODO()
+    }
+
+    private fun inferCharAt(seed: String, idx: Long): Char {
+        if (idx < seed.length) {
+            return seed[idx.toInt()]
+        }
+        var iUpper = 1L
+        val f = { n: Long -> n * (n + 1) / 2 }
+        while (f(iUpper) < idx) {
+            iUpper *= 2
+        }
+        val i = binary(1, iUpper, f)
+        println(i)
+        println(f(i-1))
+        println(idx)
+        println(f(i))
+        TODO()
+    }
+
+    private fun binary(low: Long, high: Long, f: (Long) -> Long): Long {
+        if (low > high) {
+            return high
+        }
+        val mid = (low + high) / 2
+        val result = f(mid)
+        return if (result == -1L) {
+            binary(low, mid - 1, f)
+        } else {
+            binary(mid + 1, high, f)
+        }
+    }
+
+    fun passwords(seed: String): Sequence<String> = sequence {
+        var i = 1
+        var current = seed
+        while (true) {
+            current += current.substring(i - 1, 2 * i - 1).reversed()
+            yield(current)
+            i++
+        }
+    }
+
+    private fun parseInput(input: Sequence<String>): Spec {
+        val lines = input.toList()
+        val (l1, l2, l3) = lines
+        val seed = l1.split(":")[1].trim()
+        val start = l2.split(":")[1].trim().toInt()
+        val length = l3.split(":")[1].trim().toInt()
+        return Spec(seed, start, length)
     }
 }
