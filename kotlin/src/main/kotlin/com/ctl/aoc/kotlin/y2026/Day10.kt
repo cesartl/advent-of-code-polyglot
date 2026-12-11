@@ -9,7 +9,7 @@ import com.ctl.aoc.kotlin.utils.Position
 import com.ctl.aoc.kotlin.utils.S
 import com.ctl.aoc.kotlin.utils.W
 import com.ctl.aoc.kotlin.utils.parseGrid
-import com.ctl.aoc.util.JavaPriorityQueueIntTieBreaker
+import com.ctl.aoc.util.LazyPriorityQueueInt
 import kotlin.collections.get
 
 object Day10 {
@@ -67,11 +67,7 @@ object Day10 {
             .fold(1L) { acc, count -> acc * count }
     }
 
-    data class State(
-        val robots: List<Position>,
-        val shelters: List<Position>,
-        val sheltersDistances: List<PathingResultInt<Position>>
-    ) {
+    data class State(val robots: List<Position>) {
         fun next(grid: Grid<Char>): Sequence<State> {
             return sequenceOf(N, S, E, W)
                 .map { direction ->
@@ -86,20 +82,6 @@ object Day10 {
                     }
                 }
                 .map { this.copy(robots = it) }
-        }
-
-        fun isComplete(): Boolean {
-            return robots == shelters
-        }
-
-        val heuristic: Int by lazy(LazyThreadSafetyMode.NONE){
-            heuristic()
-        }
-
-        private fun heuristic(): Int {
-            return robots.zip(sheltersDistances).maxOf { (robot, pathing) ->
-                pathing.steps.getValue(robot)
-            }
         }
     }
 
@@ -116,7 +98,7 @@ object Day10 {
             r.steps.entries.first { grid.map.getOrDefault(it.key, '.') == 'S' }.key
         }
 
-        val pathing = shelters.map { shelter ->
+        val shelterPathing = shelters.map { shelter ->
             Dijkstra.traverseInt(
                 start = shelter,
                 end = null,
@@ -126,20 +108,23 @@ object Day10 {
                         .filter { grid.map[it] == null || grid.map[it] == 'S' || grid.map[it] == '@' }
                 },
                 distance = { _, _ -> 1 },
-            )
+            ).steps
         }
 
-        val start = State(robots, shelters, pathing)
+        fun heuristic(state: State): Int =
+            state.robots.indices.maxOf { i -> shelterPathing[i].getValue(state.robots[i]) }
+
+        val start = State(robots)
 
         val r = Dijkstra.traverseIntPredicate(
             start = start,
-            end = { it?.isComplete() ?: false },
+            end = { it?.robots == shelters },
             nodeGenerator = { state -> state.next(grid) },
             distance = { _, _ -> 1 },
-            heuristic = { state -> state.heuristic },
-            queue = JavaPriorityQueueIntTieBreaker { it.heuristic }
+            heuristic = ::heuristic,
+            queue = LazyPriorityQueueInt(::heuristic)
         )
         println("Group done")
-        return r.steps.entries.first { it.key.isComplete() }.value.toLong()
+        return r.steps.entries.first { it.key.robots == shelters }.value.toLong()
     }
 }
