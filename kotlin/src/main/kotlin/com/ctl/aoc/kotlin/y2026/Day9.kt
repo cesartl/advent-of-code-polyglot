@@ -2,11 +2,13 @@ package com.ctl.aoc.kotlin.y2026
 
 import com.ctl.aoc.kotlin.utils.E
 import com.ctl.aoc.kotlin.utils.Graph
+import com.ctl.aoc.kotlin.utils.Grid
 import com.ctl.aoc.kotlin.utils.N
 import com.ctl.aoc.kotlin.utils.Orientation
 import com.ctl.aoc.kotlin.utils.Position
 import com.ctl.aoc.kotlin.utils.S
 import com.ctl.aoc.kotlin.utils.W
+import com.ctl.aoc.kotlin.utils.parseGrid
 
 
 /**
@@ -31,9 +33,6 @@ private fun Char.connect(): Pair<Orientation, Orientation>? = when (this) {
 }
 
 private const val traces = "|-LJ7F"
-private val tracesLookup: Map<Set<Orientation>, Char> = traces
-    .asSequence()
-    .associateBy { it.connect()?.toList()?.toSet() ?: error("") }
 
 private val tracesPrintTime = mapOf(
     '|' to 2L,
@@ -44,83 +43,55 @@ private val tracesPrintTime = mapOf(
     'J' to 13L,
 )
 
-data class Mainboard(
-    val graph: Graph<Position>,
-    val yRange: IntRange,
-    val xRange: IntRange,
-    val charMap: Map<Position, Char>
-) {
-    fun inRange(position: Position): Boolean {
-        val (x, y) = position
-        return x in xRange && y in yRange
-    }
-
-    fun display(): String = buildString {
-        yRange.forEach { y ->
-            xRange.forEach { x ->
-                val c = charMap[Position(x, y)] ?: '.'
-                append(c)
-            }
-            append('\n')
+fun Grid<Char>.display(): String = buildString {
+    yRange.forEach { y ->
+        xRange.forEach { x ->
+            val c = map[Position(x, y)] ?: '.'
+            append(c)
         }
-    }
-
-    fun printTime(): Long {
-        return charMap.entries
-            .asSequence()
-            .filter { it.value != '#' }
-            .sumOf {
-                val (x, y) = it.key
-                val c = tracesPrintTime.getValue(it.value)
-                val factor = (1 + x * 1000 + y)
-                c * factor
-            }
+        append('\n')
     }
 }
 
-private fun buildMainboard(input: Sequence<String>): Mainboard {
-    val graph = Graph<Position>()
-    val connections = mutableSetOf<Pair<Position, Position>>()
-    val charMap: MutableMap<Position, Char> = mutableMapOf()
-    input.filter { it.isNotEmpty() }.forEachIndexed { y, line ->
-        line.forEachIndexed { x, c ->
-            val p = Position(x, y)
-            if (c != '.') {
-                charMap[p] = c
-                c.connect()?.let { (a, b) ->
-                    connections.add(p to a.move(p))
-                    connections.add(p to b.move(p))
-                }
-            }
+fun Grid<Char>.printTime(): Long {
+    return map.entries
+        .asSequence()
+        .filter { it.value != '#' }
+        .sumOf {
+            val (x, y) = it.key
+            val c = tracesPrintTime.getValue(it.value)
+            val factor = (1 + x * 1000 + y)
+            c * factor
         }
-    }
-    connections.forEach { (left, right) ->
-        if (connections.contains(right to left)) {
-            graph.addEdge(left, right)
-        }
-    }
-    val yRange = 0..<input.count { it.isNotEmpty() }
-    val xRange = input.first().indices
-    return Mainboard(graph, yRange, xRange, charMap)
 }
 
-private fun Map<Position, Char>.allowedTraces(p: Position, mainboard: Mainboard): List<Char> {
+private fun buildMainboard(input: Sequence<String>): Grid<Char> {
+    val grid = parseGrid(input){
+        when(it){
+            '.' -> null
+            else -> it
+        }
+    }
+    return grid
+}
+
+private fun Map<Position, Char>.allowedTraces(p: Position, mainboard: Grid<Char>): List<Char> {
     return traces.asSequence()
         .filter { isAllowed(it, p, mainboard) }
         .toList()
 }
 
-private fun Map<Position, Char>.isAllowed(trace: Char, p: Position, mainboard: Mainboard): Boolean {
+private fun Map<Position, Char>.isAllowed(trace: Char, p: Position, mainboard: Grid<Char>): Boolean {
     val connections = trace.connect()?.toList()?.toSet() ?: error("no connections for $trace")
     val other = setOf(N, S, E, W) - connections
     val a = connections
         .asSequence()
         .map { it.move(p) }
-        .all { to -> mainboard.inRange(to) && canConnect(p, to, mainboard) }
+        .all { to -> mainboard.inScope(to) && canConnect(p, to, mainboard) }
     val b = other
         .asSequence()
         .map { it.move(p) }
-        .filter { mainboard.inRange(it) }
+        .filter { mainboard.inScope(it) }
         .none { to -> canConnect(p, to, mainboard, false) }
     return a && b
 }
@@ -128,7 +99,7 @@ private fun Map<Position, Char>.isAllowed(trace: Char, p: Position, mainboard: M
 private fun Map<Position, Char>.canConnect(
     from: Position,
     to: Position,
-    mainboard: Mainboard,
+    mainboard: Grid<Char>,
     b: Boolean = true
 ): Boolean {
     val trace = this[to] ?: return b
@@ -136,7 +107,7 @@ private fun Map<Position, Char>.canConnect(
     return connections.toList()
         .asSequence()
         .map { it.move(to) }
-        .filter { mainboard.inRange(it) }
+        .filter { mainboard.inScope(it) }
         .any { it == from }
 }
 
@@ -145,26 +116,24 @@ object Day9 {
         val mainboard = buildMainboard(input)
         println(mainboard.display())
 
-        val grid = mainboard.charMap.toMutableMap()
-
+        val map = mainboard.map.toMutableMap()
 
         do {
             var updated = false
             mainboard.yRange.forEach { y ->
                 mainboard.xRange.forEach { x ->
                     val p = Position(x, y)
-                    if (!grid.containsKey(p)) {
-                        val allowedTraces = grid.allowedTraces(p, mainboard)
-//                        println("$p: $allowedTraces")
+                    if (!map.containsKey(p)) {
+                        val allowedTraces = map.allowedTraces(p, mainboard)
                         if (allowedTraces.size == 1) {
                             updated = true
-                            grid[p] = allowedTraces.first()
+                            map[p] = allowedTraces.first()
                         }
                     }
                 }
             }
         } while (updated)
-        val updatedMainboard = mainboard.copy(charMap = grid)
+        val updatedMainboard = mainboard.copy(map = map)
         println(updatedMainboard.display())
         return updatedMainboard.printTime()
     }

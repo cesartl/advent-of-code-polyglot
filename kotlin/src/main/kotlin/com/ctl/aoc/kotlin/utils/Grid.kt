@@ -16,7 +16,7 @@ data class Grid<T>(
 
 fun <T> parseGrid(input: Sequence<String>, f: (Char) -> T?): Grid<T> {
     val map = mutableMapOf<Position, T>()
-    input.forEachIndexed { y, line ->
+    input.filter { it.isNotEmpty() }.forEachIndexed { y, line ->
         line.forEachIndexed { x, c ->
             val p = Position(x, y)
             f(c)?.let {
@@ -25,7 +25,7 @@ fun <T> parseGrid(input: Sequence<String>, f: (Char) -> T?): Grid<T> {
         }
     }
     val xRange = 0..<input.first().length
-    val yRange = 0..<input.count()
+    val yRange = 0..<input.count { it.isNotEmpty() }
     return Grid(map, xRange, yRange)
 }
 
