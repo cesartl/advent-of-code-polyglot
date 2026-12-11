@@ -1,14 +1,12 @@
 package com.ctl.aoc.kotlin.y2026
 
 import com.ctl.aoc.kotlin.utils.E
-import com.ctl.aoc.kotlin.utils.Graph
 import com.ctl.aoc.kotlin.utils.Grid
 import com.ctl.aoc.kotlin.utils.N
 import com.ctl.aoc.kotlin.utils.Orientation
 import com.ctl.aoc.kotlin.utils.Position
 import com.ctl.aoc.kotlin.utils.S
 import com.ctl.aoc.kotlin.utils.W
-import com.ctl.aoc.kotlin.utils.dijkstra
 import com.ctl.aoc.kotlin.utils.parseGrid
 
 
@@ -145,9 +143,37 @@ object Day9 {
         val tracesCount = updatedMainboard.map.count { (_, c) -> c != '#' }
         val empty = updatedMainboard.emptyPointsInRange().count()
         val expectedLoopSize = tracesCount + empty
-        val full = backtrack(updatedMainboard, expectedLoopSize) ?: error("couldn't build full board")
+        val full = backtrackMutable(updatedMainboard.map.toMutableMap(),updatedMainboard, expectedLoopSize) ?: error("couldn't build full board")
         println(full.display())
         return full.printTime()
+    }
+
+    private fun backtrackMutable(
+        map: MutableMap<Position, Char>,
+        mainboard: Grid<Char>,
+        expectedLoopSize: Int
+    ): Grid<Char>? {
+        val currentMainBoard = mainboard.copy(map = map)
+        val allowedTracesMap: Map<Position, List<Char>> = currentMainBoard
+            .emptyPointsInRange()
+            .associateWith { map.allowedTraces(it, currentMainBoard) }
+        if (allowedTracesMap.isEmpty()) {
+            return null
+        }
+        val p = allowedTracesMap.minBy { it.value.size }.key
+
+        allowedTracesMap.getValue(p).forEach { trace ->
+            val innerLoop = innerLoop(p, trace, currentMainBoard)
+            if (innerLoop == null) {
+                map[p] = trace
+                backtrackMutable(map, mainboard, expectedLoopSize)?.let { return it }
+            } else if (innerLoop == expectedLoopSize) {
+                map[p] = trace
+                return mainboard.copy(map = map)
+            }
+            map.remove(p)
+        }
+        return null
     }
 
     private fun backtrack(mainboard: Grid<Char>, expectedLoopSize: Int): Grid<Char>? {
@@ -164,8 +190,12 @@ object Day9 {
             val newMap = mainboard.map + (p to trace)
             val next = mainboard.copy(map = newMap)
             if (innerLoop == null) {
+                val newMap = mainboard.map + (p to trace)
+                val next = mainboard.copy(map = newMap)
                 backtrack(next, expectedLoopSize)?.let { return it }
             } else if (innerLoop == expectedLoopSize) {
+                val newMap = mainboard.map + (p to trace)
+                val next = mainboard.copy(map = newMap)
                 return next
             }
         }
