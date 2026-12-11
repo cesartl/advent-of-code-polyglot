@@ -1,6 +1,8 @@
 package com.ctl.aoc.kotlin.y2018
 
 import com.ctl.aoc.kotlin.utils.InputUtils
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 internal class Day13Test{
@@ -14,9 +16,8 @@ internal class Day13Test{
 
     @Test
     internal fun solve1() {
-        var s = Day13.solve1(example)
-        println()
-//        assertEquals("", Day13.solve1(sample))
+        val collision = assertThrows(IllegalArgumentException::class.java) { Day13.solve1(example) }
+        assertEquals("Collision Position(x=7, y=3) at 13", collision.message)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.ctl.aoc.kotlin.y2023
 
 import com.ctl.aoc.kotlin.utils.InputUtils
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 internal class Day5Test {
@@ -55,7 +56,6 @@ humidity-to-location map:
 
     @Test
     fun solve2BruteForce() {
-//        println(Day5.solve2BruteForce(example))
-        println(Day5.solve2BruteForce(puzzleInput))
+        assertEquals(46L, Day5.solve2BruteForce(example))
     }
 }

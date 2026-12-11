@@ -1,7 +1,7 @@
 package com.ctl.aoc.kotlin.utils
 
-import com.ctl.aoc.util.JavaPriorityQueue
-import com.ctl.aoc.util.JavaPriorityQueueInt
+import com.ctl.aoc.util.LazyPriorityQueue
+import com.ctl.aoc.util.LazyPriorityQueueInt
 import com.ctl.aoc.util.MinPriorityQueue
 import com.ctl.aoc.util.MinPriorityQueueInt
 
@@ -62,7 +62,7 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: Distance<T>,
         constraints: List<Constraint<T>> = listOf(),
-        queue: MinPriorityQueue<T> = JavaPriorityQueue(),
+        queue: MinPriorityQueue<T> = LazyPriorityQueue(),
         heuristic: (T) -> Long = { 0 },
         debug: Boolean = false
     ): PathingResult<T> {
@@ -107,7 +107,7 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: DistanceInt<T>,
         constraints: List<ConstraintInt<T>> = listOf(),
-        queue: MinPriorityQueueInt<T> = JavaPriorityQueueInt(),
+        queue: MinPriorityQueueInt<T> = LazyPriorityQueueInt(),
         heuristic: (T) -> Int = { 0 }
     ): PathingResultInt<T> {
         return traverseIntPredicate(
@@ -127,7 +127,7 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: DistanceInt<T>,
         constraints: List<ConstraintInt<T>> = listOf(),
-        queue: MinPriorityQueueInt<T> = JavaPriorityQueueInt(),
+        queue: MinPriorityQueueInt<T> = LazyPriorityQueueInt(),
         heuristic: (T) -> Int = { 0 }
     ): PathingResultInt<T> {
         val steps = mutableMapOf<T, Int>()
@@ -166,7 +166,7 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: DistanceInt<T>,
         constraints: List<ConstraintInt<T>> = listOf(),
-        queue: MinPriorityQueueInt<T> = JavaPriorityQueueInt(),
+        queue: MinPriorityQueueInt<T> = LazyPriorityQueueInt(),
         heuristic: (T) -> Int = { 0 }
     ): MutliPathingResultInt<T> {
         val steps = mutableMapOf<T, Int>()

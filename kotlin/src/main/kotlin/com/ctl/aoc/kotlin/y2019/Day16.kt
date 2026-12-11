@@ -8,13 +8,14 @@ object Day16 {
 
     fun solve1(signal: String): String {
         println("length ${signal.length}")
-        return applyFFT(100, signal).joinToString("").take(8)
+        return applyFFT(100, signal.trim()).joinToString("").take(8)
     }
 
     fun solve2(signal: String): String {
-        val skip = signal.take(7).toInt()
+        val digits = signal.trim()
+        val skip = digits.take(7).toInt()
         println("Offset: $skip")
-        val bigSignal = multiplySignal(10000, signal)
+        val bigSignal = multiplySignal(10000, digits)
         println("length after multiplication ${bigSignal.length}")
         val fft = applyFFTOptimised(100, parseSignal(bigSignal.drop(skip)))
         return buildString {

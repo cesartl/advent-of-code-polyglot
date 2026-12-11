@@ -69,7 +69,7 @@ object Day22 {
 
         companion object {
             fun parse(input: String): Game {
-                val parts = input.split("\n\n")
+                val parts = input.trim().split("\n\n")
                 val p1 = parts[0].split("\n").drop(1).map { it.toInt() }.toList()
                 val p2 = parts[1].split("\n").drop(1).map { it.toInt() }.toList()
                 return Game(ArrayDeque(p1), ArrayDeque(p2))

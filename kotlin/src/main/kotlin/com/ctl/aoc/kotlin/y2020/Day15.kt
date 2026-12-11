@@ -11,7 +11,7 @@ object Day15 {
 
     private fun playGame(input: String, max: Int): Int {
         val history: Array<Int?> = Array(max + 1) { null }
-        val startingNumbers = input.split(",").map { it.toInt() }
+        val startingNumbers = input.split(",").map { it.trim().toInt() }
         startingNumbers.dropLast(1).forEachIndexed { turn, n -> history[n] = turn + 1 }
         var turn = startingNumbers.size + 1
         var previousNumber = startingNumbers.last()

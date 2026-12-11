@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 internal class Day20Test {
 
     val puzzleInput = InputUtils.getLines(2019, 20)
-    val ilan = InputUtils.getLines("2019", "day20-ilan.txt")
 
     val part2Example = InputUtils.getLines("2019", "day20-ex.txt")
 

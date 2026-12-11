@@ -50,7 +50,12 @@ internal class Day22Test {
 
     @Test
     internal fun debug1() {
-        val spells = listOf(Recharge, Shield, Poison, Recharge, MagicMissile, Shield, Recharge, Poison, MagicMissile, Shield, Poison, MagicMissile, MagicMissile, MagicMissile)
+        val spells = listOf(
+            Recharge, Poison, Shield,
+            Recharge, Poison, Shield,
+            Recharge, Poison, Shield,
+            MagicMissile, Poison, MagicMissile
+        )
         val boss = Day22.Character.boss(71, 10)
         val player = Day22.Character.player(50, 500)
         trySpells(spells, player, boss)

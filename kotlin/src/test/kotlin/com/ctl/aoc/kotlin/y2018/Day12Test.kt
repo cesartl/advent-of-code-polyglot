@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 internal class Day12Test {
     val initial = ".##.##...#.###..#.#..##..###..##...####.#...#.##....##.#.#...#...###.........##...###.....##.##.##"
-    val input = InputUtils.getLines("2018", "day12.txt")
+    val input = InputUtils.getLines("2018", "day12.txt").filter { " => " in it }
 
     val exampleStart = "#..#.#..##......###...###"
     val exampleRules = """...## => #

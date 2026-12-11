@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 internal class Day5Test {
 
-    val puzzleInput = InputUtils.getString(2019, 5).split(",").map { it.toInt() }.toIntArray()
+    val puzzleInput = InputUtils.getString(2019, 5).split(",").map { it.trim().toInt() }.toIntArray()
 
     @Test
     internal fun test1() {

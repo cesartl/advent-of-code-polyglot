@@ -24,7 +24,7 @@ object Day2 {
     }
 
     private fun RPS.advance(n: Int): RPS {
-        return RPS.values()[(this.ordinal + n) % RPS.values().size]
+        return RPS.entries[(this.ordinal + n).mod(RPS.entries.size)]
     }
 
     enum class Outcome(val offset: Int) {

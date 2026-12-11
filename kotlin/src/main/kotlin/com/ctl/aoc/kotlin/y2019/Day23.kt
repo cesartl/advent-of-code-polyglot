@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 object Day23 {
 
     fun solve1(input: String): Long {
-        val intCode = input.split(",").map { it.toLong() }.toLongArray()
+        val intCode = input.split(",").map { it.trim().toLong() }.toLongArray()
         val n = 50
         val networkInterface = NetworkInterface(n)
         runNetwork(networkInterface, n, intCode)
@@ -16,7 +16,7 @@ object Day23 {
     }
 
     fun solve2(input: String): Long {
-        val intCode = input.split(",").map { it.toLong() }.toLongArray()
+        val intCode = input.split(",").map { it.trim().toLong() }.toLongArray()
         val n = 50
         val networkInterface = NetworkInterface(n, true)
         runNetwork(networkInterface, n, intCode)

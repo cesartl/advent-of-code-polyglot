@@ -8,8 +8,8 @@ internal class Day14Test {
 
     @Test
     internal fun testDigits() {
-        assertEquals(listOf(1, 0), Day14.digits(10).reversed())
-        assertEquals(listOf(8), Day14.digits(8).reversed())
+        assertEquals(listOf<Byte>(1, 0), Day14.digits(10).reversed())
+        assertEquals(listOf<Byte>(8), Day14.digits(8).reversed())
 //        assertEquals(listOf(1, 2, 3, 4, 5), Day14.digits(12345).reversed())
     }
 

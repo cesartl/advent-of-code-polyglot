@@ -63,9 +63,9 @@ class Graph<T> {
     val adjacencyMap: HashMap<T, HashSet<T>> = HashMap()
     val incomingMap: HashMap<T, HashSet<T>> = HashMap()
 
-    fun allNodes(): Sequence<T>  = sequence{
+    fun allNodes(): Sequence<T> = sequence {
         yieldAll(adjacencyMap.keys)
-        yieldAll(incomingMap.keys)
+        yieldAll(incomingMap.keys.asSequence().filterNot(adjacencyMap::containsKey))
     }
 
     fun copy(): Graph<T> {

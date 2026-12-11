@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Assertions.*
 
 internal class Day2Test {
 
-    val input = InputUtils.getString(2019, 2).split(",").map { it.toInt() }.toIntArray()
+    val input = InputUtils.getString(2019, 2).split(",").map { it.trim().toInt() }.toIntArray()
 
     @Test
     fun solve1() {

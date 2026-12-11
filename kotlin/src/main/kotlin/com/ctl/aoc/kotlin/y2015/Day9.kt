@@ -50,6 +50,6 @@ object Day9 {
         val distanceMap = DistanceMap.from(lines.map { Distance.parse(it) })
         val destinations = distanceMap.cities.toList()
         println(destinations)
-        return Lists.permutations(destinations).map { distanceMap.distance(it) }.minOrNull() ?: 0
+        return Lists.permutations(destinations).map { distanceMap.distance(it) }.maxOrNull() ?: 0
     }
 }

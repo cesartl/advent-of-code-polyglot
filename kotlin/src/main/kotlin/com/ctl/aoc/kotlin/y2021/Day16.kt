@@ -13,7 +13,7 @@ object Day16 {
     operator fun BinaryString.plus(other: BinaryString): BinaryString = BinaryString(this.binary + other.binary)
     fun BinaryString.drop(n: Long) = BinaryString(binary.drop(1))
 
-    fun String.toBinary(): BinaryString = this.splitToSequence("").filter { it != "" }.joinToString(separator = "") { Integer.toBinaryString(Integer.parseInt(it, 16)).padStart(4, '0') }.run { BinaryString(this) }
+    fun String.toBinary(): BinaryString = trim().splitToSequence("").filter { it != "" }.joinToString(separator = "") { Integer.toBinaryString(Integer.parseInt(it, 16)).padStart(4, '0') }.run { BinaryString(this) }
 
     @JvmInline
     value class Version(val binary: BinaryString)

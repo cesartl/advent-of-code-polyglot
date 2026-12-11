@@ -97,7 +97,13 @@ object Day23 {
         }
     }
 
-    tailrec fun run(state: State): State = if (state.terminated) state else run(state.execute())
+    fun run(state: State): State = run(state, optimize = false)
+
+    private tailrec fun run(state: State, optimize: Boolean): State {
+        if (state.terminated) return state
+        val next = if (optimize) state.execute() else state.executeN()
+        return run(next, optimize)
+    }
 
     fun parse(lines: Sequence<String>): State {
         val instructions = lines.map { parseInstruction(it) }.toList()
@@ -118,13 +124,13 @@ object Day23 {
 
     fun solve1(lines: Sequence<String>): Long {
         val state = parse(lines).updateValue(Register('a'), 7)
-        val end = run(state)
+        val end = run(state, optimize = true)
         return end.getValue(Register('a'))
     }
 
     fun solve2(lines: Sequence<String>): Long {
         val state = parse(lines).updateValue(Register('a'), 12)
-        val end = run(state)
+        val end = run(state, optimize = true)
         return end.getValue(Register('a'))
     }
 }

@@ -9,10 +9,10 @@ import java.util.concurrent.Executors.newFixedThreadPool
 import java.util.concurrent.TimeUnit
 
 object Day25 {
-    val puzzleInput = InputUtils.getString(2019, 25).split(',').map { it.toLong() }
+    val puzzleInput = InputUtils.getString(2019, 25).split(',').map { it.trim().toLong() }
             .toLongArray()
 
-    val dump = InputUtils.getString("2019", "day25-checkpoint.txt").split(',').map { it.toLong() }
+    val dump = InputUtils.getString("2019", "day25-checkpoint.txt").split(',').map { it.trim().toLong() }
             .toLongArray()
 
     fun findPassword(intCode: LongArray) {
@@ -96,7 +96,7 @@ object Day25 {
         println(allOptions.first { !it.contains("ejected") })
     }
 
-    fun manual(intCode: LongArray) {
+    fun manual(intCode: LongArray, input: Readable = System.`in`.reader()) {
 
         val inputQueue = ArrayBlockingQueue<Int>(100)
 
@@ -124,9 +124,9 @@ object Day25 {
             }
         }
 
-        val scanner = Scanner(System.`in`)
+        val scanner = Scanner(input)
         var stop = false
-        while (!stop) {
+        while (!stop && scanner.hasNextLine()) {
             val s = scanner.nextLine()
             if (s == "stop") {
                 println("stopping")

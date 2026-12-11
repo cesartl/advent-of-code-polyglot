@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 object Day20 {
 
     fun solve1(input: String): Long {
-        val tiles = input.split("\n\n").map { Tile.parse(it) }
+        val tiles = input.trim().split("\n\n").map { Tile.parse(it) }
 
         val borders = mutableListOf<List<Boolean>>()
         tiles.forEach {
@@ -24,7 +24,7 @@ object Day20 {
     }
 
     fun solve2(input: String): Int {
-        val tiles = input.split("\n\n").map { Tile.parse(it) }
+        val tiles = input.trim().split("\n\n").map { Tile.parse(it) }
         val n = sqrt(tiles.size.toDouble()).toInt()
 
         val tilesByBorder = mutableMapOf<List<Boolean>, MutableList<Tile>>()

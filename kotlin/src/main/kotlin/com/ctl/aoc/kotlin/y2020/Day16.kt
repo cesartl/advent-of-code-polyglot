@@ -94,7 +94,7 @@ object Day16 {
     data class Input(val myTicket: Ticket, val otherTickets: List<Ticket>, val rules: List<Rule>) {
         companion object {
             fun parse(input: String): Input {
-                val parts = input.split("\n\n").toList()
+                val parts = input.trim().split("\n\n")
                 val rules = parts[0].split("\n").map { Rule.parse(it) }
 
                 val myTicket = Ticket(parts[1].split("\n")[1].split(",").map { it.toInt() })

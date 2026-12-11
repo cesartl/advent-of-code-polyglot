@@ -66,7 +66,7 @@ object Day17 {
 
     val regex = """target area: x=([-\d]+)..([-\d]+), y=([-\d]+)..([-\d]+)""".toRegex()
     private fun String.parseTarget(): Target {
-        val match = regex.matchEntire(this) ?: error(this)
+        val match = regex.matchEntire(trim()) ?: error(this)
         val groups = match.groupValues.drop(1).map { it.toInt() }
         val xRange = (groups[0]..groups[1])
         val yRange = (groups[2]..groups[3])

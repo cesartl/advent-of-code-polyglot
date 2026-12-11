@@ -33,14 +33,14 @@ object Day8 {
     }
 
     fun solve1(input: String): Int {
-        val list = input.split(" ").map { it.toInt() }
+        val list = input.trim().split(" ").map { it.toInt() }
         val root = parseTree(list)
         return sumMetadata(root.treeNode)
     }
 
 
     fun solve2(input: String): Int {
-        val list = input.split(" ").map { it.toInt() }
+        val list = input.trim().split(" ").map { it.toInt() }
         val root = parseTree(list)
         return treeValue(root.treeNode)
     }

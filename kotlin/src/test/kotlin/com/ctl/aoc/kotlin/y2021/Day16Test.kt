@@ -14,8 +14,8 @@ internal class Day16Test {
 
     @Test
     internal fun testBinary() {
-        assertEquals("110100101111111000101000", "D2FE28".toBinary())
-        assertEquals("00111000000000000110111101000101001010010001001000000000", "38006F45291200".toBinary())
+        assertEquals("110100101111111000101000", "D2FE28".toBinary().binary)
+        assertEquals("00111000000000000110111101000101001010010001001000000000", "38006F45291200".toBinary().binary)
     }
 
     @Test

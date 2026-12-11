@@ -8,8 +8,8 @@ import kotlin.system.measureTimeMillis
 
 internal class Day7Test {
 
-    val puzzleInput = InputUtils.getString(2019, 7).split(",").map { it.toInt() }.toIntArray()
-    val puzzleInputLong = InputUtils.getString(2019, 7).split(",").map { it.toLong() }.toLongArray()
+    val puzzleInput = InputUtils.getString(2019, 7).split(",").map { it.trim().toInt() }.toIntArray()
+    val puzzleInputLong = InputUtils.getString(2019, 7).split(",").map { it.trim().toLong() }.toLongArray()
 
     @Test
     fun solve1() {

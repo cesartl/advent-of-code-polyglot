@@ -112,18 +112,18 @@ object Day5 {
                 start until (start + length)
             }.toList()
         val cores = Runtime.getRuntime().availableProcessors()
-        val dispatcher = Executors
-            .newFixedThreadPool(cores).asCoroutineDispatcher()
-        return runBlocking {
-            val startTime = System.currentTimeMillis()
-            blocks.asSequence()
-                .flatMap { it.chunked(10_000_000) }
-                .mapIndexed { idx, block ->
-                    async(context = dispatcher) { minForBlock(idx, block, maps, startTime) }
-                }
-                .toList()
-                .awaitAll()
-                .min()
+        return Executors.newFixedThreadPool(cores).asCoroutineDispatcher().use { dispatcher ->
+            runBlocking {
+                val startTime = System.currentTimeMillis()
+                blocks.asSequence()
+                    .flatMap { it.chunked(10_000_000) }
+                    .mapIndexed { idx, block ->
+                        async(context = dispatcher) { minForBlock(idx, block, maps, startTime) }
+                    }
+                    .toList()
+                    .awaitAll()
+                    .min()
+            }
         }
     }
 

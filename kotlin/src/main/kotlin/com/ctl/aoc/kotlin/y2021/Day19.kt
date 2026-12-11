@@ -109,7 +109,7 @@ object Day19 {
     }
 
     fun String.parse(): List<Scanner> {
-        return this.split("\n\n").map { data ->
+        return trim().split("\n\n").map { data ->
             val lines = data.split("\n")
             val id = """--- scanner ([\d]+) ---""".toRegex().matchEntire(lines[0])!!.groupValues[1].toInt()
             val beacons = lines.drop(1)

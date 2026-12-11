@@ -83,18 +83,13 @@ class EarleyParser(private val grammar: Grammar) {
     }
 
     private fun complete(i: Int, item: EarleyItem) {
-        stateSets.getValue(item.startIdx).forEach { oldItem ->
-            when (val element = oldItem.nextElement) {
-                is RuleRef -> {
-                    if (element.ruleName == item.rule.name) {
-                        val newItem = oldItem.copy(nextIdx = oldItem.nextIdx + 1)
-                        stateSets.getValue(i).add(newItem)
-                    }
-                }
-                is CharClass -> TODO()
-                is Range -> TODO()
-                is SingleChar -> TODO()
-                null -> TODO()
+        val origin = stateSets.getValue(item.startIdx)
+        for (index in 0 until origin.size) {
+            val oldItem = origin[index]
+            val reference = oldItem.nextElement as? RuleRef
+            if (reference?.ruleName == item.rule.name) {
+                val newItem = oldItem.copy(nextIdx = oldItem.nextIdx + 1)
+                stateSets.getValue(i).add(newItem)
             }
         }
     }

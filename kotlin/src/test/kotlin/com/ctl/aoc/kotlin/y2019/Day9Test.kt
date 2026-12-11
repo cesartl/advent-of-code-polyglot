@@ -7,7 +7,7 @@ import java.util.*
 
 internal class Day9Test {
 
-    val puzzleInput = InputUtils.getString(2019, 9).split(",").map { it.toLong() }.toLongArray()
+    val puzzleInput = InputUtils.getString(2019, 9).split(",").map { it.trim().toLong() }.toLongArray()
 
     val example1 = longArrayOf(109, 1, 204, -1, 1001, 100, 1, 100, 1008, 100, 16, 101, 1006, 101, 0, 99)
     val example2 = longArrayOf(1102, 34915192, 34915192, 7, 4, 7, 99, 0)
@@ -48,7 +48,7 @@ internal class Day9Test {
 
     @Test
     fun testDebug() {
-        val debug = longArrayOf(109, 19, 204, -34).copyOf(3000)
+        val debug = longArrayOf(109, 19, 204, -34, 99).copyOf(3000)
         debug[1985] = 1245
         Day9.run {
             val final = Day9.IntCodeState(intCode = debug, relativeBase = 2000).execute()

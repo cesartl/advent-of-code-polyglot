@@ -28,7 +28,7 @@ object Day6 {
     }
 
     fun count(input: String, days: Int): Long {
-        val lanterns = input.splitToSequence(",").map { it.toInt() }
+        val lanterns = input.splitToSequence(",").map { it.trim().toInt() }
         val sum = timedMs { lanterns.map { count(it, days, mutableMapOf()) }.sum() }
         println(sum.first)
         return sum.second
@@ -56,7 +56,7 @@ object Day6 {
     }
 
     fun String.toPopulation(): Population {
-        val pop = this.split(",").map { it.toInt() }.fold(LongArray(9) { 0L }) { array, n ->
+        val pop = this.split(",").map { it.trim().toInt() }.fold(LongArray(9) { 0L }) { array, n ->
             array[n]++
             array
         }

@@ -1,5 +1,6 @@
 package com.ctl.aoc.util;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -50,7 +51,9 @@ public class LazyPriorityQueueInt<T> implements MinPriorityQueueInt<T> {
     private final Map<T, Entry<T>> currentEntries = new HashMap<>();
     private final PriorityQueue<Entry<T>> heap;
 
-    /** Creates a queue ordered by priority alone. */
+    /**
+     * Creates a queue ordered by priority alone.
+     */
     public LazyPriorityQueueInt() {
         this(element -> 0);
     }
@@ -62,13 +65,7 @@ public class LazyPriorityQueueInt<T> implements MinPriorityQueueInt<T> {
      * @param tieBreaker a function whose score stays stable while an element is queued
      */
     public LazyPriorityQueueInt(ToIntFunction<? super T> tieBreaker) {
-        heap = new PriorityQueue<>((left, right) -> {
-            int byPriority = Integer.compare(left.priority, right.priority);
-            if (byPriority != 0) {
-                return byPriority;
-            }
-            return Integer.compare(left.tieBreakerValue(tieBreaker), right.tieBreakerValue(tieBreaker));
-        });
+        heap = new PriorityQueue<>(Comparator.comparingInt((Entry<T> left) -> left.priority).thenComparingInt(left -> left.tieBreakerValue(tieBreaker)));
     }
 
     @Override

@@ -89,7 +89,7 @@ RUN
     }
 
     private fun runScript(puzzleInput: String, script: String): Int {
-        val intCode = puzzleInput.split(",").map { it.toLong() }.toLongArray()
+        val intCode = puzzleInput.split(",").map { it.trim().toLong() }.toLongArray()
         val springScript = SpringScript(
                 script.split("\n").drop(1).dropLast(1).filter { !it.contains("//") }
         )
