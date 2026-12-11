@@ -5,13 +5,24 @@ data class Grid<T>(
     val xRange: IntRange,
     val yRange: IntRange
 ) {
+
+    val topLeft = Position(xRange.first, yRange.first)
+    val bottomRight = Position(xRange.last, yRange.last)
+
     fun inScope(position: Position): Boolean {
         val (x, y) = position
         return x in xRange && y in yRange
     }
 
-    val topLeft = Position(xRange.first, yRange.first)
-    val bottomRight = Position(xRange.last, yRange.last)
+    fun pointsInRange(): Sequence<Position> = sequence {
+        yRange.forEach { y ->
+            xRange.forEach { x ->
+                yield(Position(x, y))
+            }
+        }
+    }
+
+    fun emptyPointsInRange(): Sequence<Position> = pointsInRange().filterNot { map.containsKey(it) }
 }
 
 fun <T> parseGrid(input: Sequence<String>, f: (Char) -> T?): Grid<T> {

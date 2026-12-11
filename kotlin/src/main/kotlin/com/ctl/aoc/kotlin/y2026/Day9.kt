@@ -8,6 +8,7 @@ import com.ctl.aoc.kotlin.utils.Orientation
 import com.ctl.aoc.kotlin.utils.Position
 import com.ctl.aoc.kotlin.utils.S
 import com.ctl.aoc.kotlin.utils.W
+import com.ctl.aoc.kotlin.utils.dijkstra
 import com.ctl.aoc.kotlin.utils.parseGrid
 
 
@@ -64,8 +65,8 @@ fun Grid<Char>.printTime(): Long {
 }
 
 private fun buildMainboard(input: Sequence<String>): Grid<Char> {
-    val grid = parseGrid(input){
-        when(it){
+    val grid = parseGrid(input) {
+        when (it) {
             '.' -> null
             else -> it
         }
@@ -111,11 +112,15 @@ private fun Map<Position, Char>.canConnect(
 
 object Day9 {
     fun solve1(input: Sequence<String>): Long {
+        val updatedMainboard = fillKnownTraces(input)
+        println(updatedMainboard.display())
+        return updatedMainboard.printTime()
+    }
+
+    private fun fillKnownTraces(input: Sequence<String>): Grid<Char> {
         val mainboard = buildMainboard(input)
         println(mainboard.display())
-
         val map = mainboard.map.toMutableMap()
-
         do {
             var updated = false
             mainboard.yRange.forEach { y ->
@@ -132,11 +137,59 @@ object Day9 {
             }
         } while (updated)
         val updatedMainboard = mainboard.copy(map = map)
-        println(updatedMainboard.display())
-        return updatedMainboard.printTime()
+        return updatedMainboard
     }
 
-    fun solve2(input: Sequence<String>): Int {
-        TODO()
+    fun solve2(input: Sequence<String>): Long {
+        val updatedMainboard = fillKnownTraces(input)
+        val full = backtrack(mainboard = updatedMainboard) ?: error("couldn't build full board")
+        println(full.display())
+        return full.printTime()
+    }
+
+    private fun backtrack(mainboard: Grid<Char>): Grid<Char>? {
+        if (reject(mainboard)) {
+            return null
+        }
+        if (accept(mainboard)) {
+            return mainboard
+        }
+        mainboard.emptyPointsInRange().forEach { p ->
+            mainboard.map.allowedTraces(p, mainboard).forEach { trace ->
+                val newMap = mainboard.map + (p to trace)
+                backtrack(mainboard.copy(map = newMap))?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun reject(mainboard: Grid<Char>): Boolean {
+        return mainboard.emptyPointsInRange()
+            .any { mainboard.map.allowedTraces(it, mainboard).isEmpty() }
+    }
+
+    private fun accept(mainboard: Grid<Char>): Boolean {
+        if (mainboard.emptyPointsInRange().count() > 0) {
+            return false
+        }
+        val graph = Graph<Position>()
+        val connections = mutableSetOf<Pair<Position, Position>>()
+        mainboard.map.entries
+            .asSequence()
+            .filterNot { it.value == '#' }
+            .forEach { (p, c) ->
+                val (a, b) = c.connect() ?: error("no connections for $c")
+                connections.add(p to a.move(p))
+                connections.add(p to b.move(p))
+            }
+        connections.forEach { (left, right) ->
+            if (connections.contains(right to left)) {
+                graph.addEdge(left, right)
+            }
+        }
+        val start = mainboard.map.entries.first { (_, c) -> c != '#' }.key
+        val r = graph.dijkstra(start = start, end = null)
+        val mapCount = mainboard.map.size
+        return r.steps.size == mapCount
     }
 }
