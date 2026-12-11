@@ -21,7 +21,7 @@ Password length: 8""".lineSequence()
 
     @Test
     fun solve2() {
-//        println(Day8.solve2(example))
+        println(Day8.solve2(example))
         println(Day8.solve2(puzzleInput))
     }
 }

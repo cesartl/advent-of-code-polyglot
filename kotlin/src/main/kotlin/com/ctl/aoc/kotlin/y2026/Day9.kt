@@ -154,13 +154,39 @@ object Day9 {
         if (accept(mainboard)) {
             return mainboard
         }
-        mainboard.emptyPointsInRange().forEach { p ->
-            mainboard.map.allowedTraces(p, mainboard).forEach { trace ->
+        val p = mainboard.emptyPointsInRange()
+            .minBy { mainboard.map.allowedTraces(it, mainboard).size }
+
+        mainboard.map.allowedTraces(p, mainboard).forEach { trace ->
+            if (!createsInnerLoop(p, trace, mainboard)) {
                 val newMap = mainboard.map + (p to trace)
                 backtrack(mainboard.copy(map = newMap))?.let { return it }
             }
         }
         return null
+    }
+
+    fun createsInnerLoop(p: Position, trace: Char, mainboard: Grid<Char>): Boolean {
+        val (a, b) = trace.connect() ?: error("no connections for $trace")
+        val visited = mutableSetOf<Position>()
+        val queue = ArrayDeque<Position>()
+        visited.add(p)
+        queue.addFirst(a.move(p))
+        queue.addFirst(b.move(p))
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            visited.add(current)
+            // if a connecting tile is empty we cannot have an inner loop
+            val c = mainboard.map[current] ?: return false
+            val directions = c.connect()?.toList() ?: error("")
+            directions.asSequence()
+                .map { it.move(current) }
+                .filter { !visited.contains(it) }
+                .forEach { queue.addFirst(it) }
+        }
+        val tracesCount = mainboard.map.count { (_, c) -> c != '#' }
+        val empty = mainboard.emptyPointsInRange().count()
+        return visited.size < tracesCount + empty
     }
 
     private fun reject(mainboard: Grid<Char>): Boolean {
@@ -189,7 +215,9 @@ object Day9 {
         }
         val start = mainboard.map.entries.first { (_, c) -> c != '#' }.key
         val r = graph.dijkstra(start = start, end = null)
-        val mapCount = mainboard.map.size
+        val mapCount = mainboard.map.count { (_, c) -> c != '#' }
+        println("map count: $mapCount")
+        println("step size ${r.steps.size}")
         return r.steps.size == mapCount
     }
 }
