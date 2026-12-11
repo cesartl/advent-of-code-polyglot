@@ -32,8 +32,6 @@ private fun Char.connect(): Pair<Orientation, Orientation>? = when (this) {
     else -> null
 }
 
-private const val traces = "|-LJ7F"
-
 private val tracesPrintTime = mapOf(
     '|' to 2L,
     '-' to 3L,
@@ -76,7 +74,7 @@ private fun buildMainboard(input: Sequence<String>): Grid<Char> {
 }
 
 private fun Map<Position, Char>.allowedTraces(p: Position, mainboard: Grid<Char>): List<Char> {
-    return traces.asSequence()
+    return tracesPrintTime.keys.asSequence()
         .filter { isAllowed(it, p, mainboard) }
         .toList()
 }
