@@ -23,6 +23,16 @@ data class Grid<T>(
     }
 
     fun emptyPointsInRange(): Sequence<Position> = pointsInRange().filterNot { map.containsKey(it) }
+
+    fun display(missingChar: Char = '.'): String = buildString {
+        yRange.forEach { y ->
+            xRange.forEach { x ->
+                val t = map[Position(x, y)] ?: missingChar
+                append(t)
+            }
+            append('\n')
+        }
+    }
 }
 
 fun <T> parseGrid(input: Sequence<String>, f: (Char) -> T?): Grid<T> {
