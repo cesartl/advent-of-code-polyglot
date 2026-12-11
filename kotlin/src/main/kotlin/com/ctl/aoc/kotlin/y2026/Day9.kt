@@ -142,31 +142,37 @@ object Day9 {
 
     fun solve2(input: Sequence<String>): Long {
         val updatedMainboard = fillKnownTraces(input)
-        val full = backtrack(mainboard = updatedMainboard) ?: error("couldn't build full board")
+        val tracesCount = updatedMainboard.map.count { (_, c) -> c != '#' }
+        val empty = updatedMainboard.emptyPointsInRange().count()
+        val expectedLoopSize = tracesCount + empty
+        val full = backtrack(updatedMainboard, expectedLoopSize) ?: error("couldn't build full board")
         println(full.display())
         return full.printTime()
     }
 
-    private fun backtrack(mainboard: Grid<Char>): Grid<Char>? {
-        if (reject(mainboard)) {
+    private fun backtrack(mainboard: Grid<Char>, expectedLoopSize: Int): Grid<Char>? {
+        val allowedTracesMap: Map<Position, List<Char>> = mainboard
+            .emptyPointsInRange()
+            .associateWith { mainboard.map.allowedTraces(it, mainboard) }
+        if (allowedTracesMap.isEmpty()) {
             return null
         }
-        if (accept(mainboard)) {
-            return mainboard
-        }
-        val p = mainboard.emptyPointsInRange()
-            .minBy { mainboard.map.allowedTraces(it, mainboard).size }
+        val p = allowedTracesMap.minBy { it.value.size }.key
 
-        mainboard.map.allowedTraces(p, mainboard).forEach { trace ->
-            if (!createsInnerLoop(p, trace, mainboard)) {
-                val newMap = mainboard.map + (p to trace)
-                backtrack(mainboard.copy(map = newMap))?.let { return it }
+        allowedTracesMap.getValue(p).forEach { trace ->
+            val innerLoop = innerLoop(p, trace, mainboard)
+            val newMap = mainboard.map + (p to trace)
+            val next = mainboard.copy(map = newMap)
+            if (innerLoop == null) {
+                backtrack(next, expectedLoopSize)?.let { return it }
+            } else if (innerLoop == expectedLoopSize) {
+                return next
             }
         }
         return null
     }
 
-    fun createsInnerLoop(p: Position, trace: Char, mainboard: Grid<Char>): Boolean {
+    fun innerLoop(p: Position, trace: Char, mainboard: Grid<Char>): Int? {
         val (a, b) = trace.connect() ?: error("no connections for $trace")
         val visited = mutableSetOf<Position>()
         val queue = ArrayDeque<Position>()
@@ -177,47 +183,13 @@ object Day9 {
             val current = queue.removeFirst()
             visited.add(current)
             // if a connecting tile is empty we cannot have an inner loop
-            val c = mainboard.map[current] ?: return false
+            val c = mainboard.map[current] ?: return null
             val directions = c.connect()?.toList() ?: error("")
             directions.asSequence()
                 .map { it.move(current) }
                 .filter { !visited.contains(it) }
                 .forEach { queue.addFirst(it) }
         }
-        val tracesCount = mainboard.map.count { (_, c) -> c != '#' }
-        val empty = mainboard.emptyPointsInRange().count()
-        return visited.size < tracesCount + empty
-    }
-
-    private fun reject(mainboard: Grid<Char>): Boolean {
-        return mainboard.emptyPointsInRange()
-            .any { mainboard.map.allowedTraces(it, mainboard).isEmpty() }
-    }
-
-    private fun accept(mainboard: Grid<Char>): Boolean {
-        if (mainboard.emptyPointsInRange().count() > 0) {
-            return false
-        }
-        val graph = Graph<Position>()
-        val connections = mutableSetOf<Pair<Position, Position>>()
-        mainboard.map.entries
-            .asSequence()
-            .filterNot { it.value == '#' }
-            .forEach { (p, c) ->
-                val (a, b) = c.connect() ?: error("no connections for $c")
-                connections.add(p to a.move(p))
-                connections.add(p to b.move(p))
-            }
-        connections.forEach { (left, right) ->
-            if (connections.contains(right to left)) {
-                graph.addEdge(left, right)
-            }
-        }
-        val start = mainboard.map.entries.first { (_, c) -> c != '#' }.key
-        val r = graph.dijkstra(start = start, end = null)
-        val mapCount = mainboard.map.count { (_, c) -> c != '#' }
-        println("map count: $mapCount")
-        println("step size ${r.steps.size}")
-        return r.steps.size == mapCount
+        return visited.size
     }
 }
