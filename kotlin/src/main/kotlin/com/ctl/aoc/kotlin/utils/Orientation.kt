@@ -16,6 +16,9 @@ data class Heading(
 }
 
 data class Position(val x: Int, val y: Int) {
+    /**
+     * Returns the 4 cardinal cells around the given positions
+     */
     fun adjacent(): Sequence<Position> = sequenceOf(N, S, E, W).map { it.move(this) }
 
     fun atDistance(n: Int): Sequence<Position> = sequence {
@@ -27,6 +30,9 @@ data class Position(val x: Int, val y: Int) {
         }
     }
 
+    /**
+     * Returns all 8 positions surrounding the given Position
+     */
     fun neighbours(): Sequence<Position> = sequence {
         yield(Position(x, y - 1))
         yield(Position(x + 1, y - 1))

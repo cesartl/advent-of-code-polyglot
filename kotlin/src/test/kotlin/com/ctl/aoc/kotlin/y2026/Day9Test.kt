@@ -9,7 +9,17 @@ internal class Day9Test {
 
     val puzzleInput by lazy { InputUtils.downloadAndGetLines(2026, 9) }
 
-    val example = """foo""".lineSequence()
+    val example = """..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+""".lineSequence()
 
     @Test
     fun solve1() {
