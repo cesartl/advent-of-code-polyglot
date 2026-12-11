@@ -43,7 +43,7 @@ internal class Day10Test {
 
     @Test
     fun solve2() {
-        println(Day10.solve2(example))
+//        println(Day10.solve2(example))
         println(Day10.solve2(puzzleInput))
     }
 }

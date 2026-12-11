@@ -69,7 +69,7 @@ public class JavaPriorityQueueInt<T> implements MinPriorityQueueInt<T> {
 
     @Override
     public void delete(T element) {
-        queue.removeIf(n -> n.element == element);
+        queue.removeIf(n -> Objects.equals(n.element, element));
     }
 
     @Override
