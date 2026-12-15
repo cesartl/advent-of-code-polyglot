@@ -1,34 +1,126 @@
 package com.ctl.aoc.kotlin.y2026
 
+import kotlin.math.PI
+
 object Day11 {
 
     sealed class Condition {
-        abstract val n: Long
+        abstract val b: Long
 
-        data class Gt(override val n: Long) : Condition()
-        data class Lt(override val n: Long) : Condition()
+        data class Gt(override val b: Long) : Condition()
+        data class Lt(override val b: Long) : Condition()
     }
 
     private fun Condition.check(x: Long): Boolean = when (this) {
-        is Condition.Gt -> x > n
-        is Condition.Lt -> x < n
+        is Condition.Gt -> x > b
+        is Condition.Lt -> x < b
     }
 
     sealed class Instruction {
-        abstract val n: Long
+        abstract val a: Long
         abstract val condition: Condition?
 
-        data class Plus(override val n: Long, override val condition: Condition?) : Instruction()
-        data class Minus(override val n: Long, override val condition: Condition?) : Instruction()
+        data class Plus(override val a: Long, override val condition: Condition?) : Instruction()
+        data class Minus(override val a: Long, override val condition: Condition?) : Instruction()
     }
 
-    fun Instruction.update(acc: Long): Long {
+    fun solve1(input: Sequence<String>): Long {
+        return input.map { parseInstruction(it) }
+            .fold(2026L) { acc, instruction -> instruction.update(acc) }
+    }
+
+    private fun Instruction.update(acc: Long): Long {
         return if (!(condition?.check(acc) ?: true)) {
             acc
         } else {
             when (this) {
-                is Instruction.Plus -> acc + n
-                is Instruction.Minus -> n - acc
+                is Instruction.Plus -> acc + a
+                is Instruction.Minus -> a - acc
+            }
+        }
+    }
+
+    fun solve2(input: Sequence<String>): Int {
+        val instructions = input.map { parseInstruction(it) }.toList()
+
+        val result = instructions.reversed().fold(setOf(2026L)) { acc, instruction ->
+            val s = acc.asSequence()
+                .flatMap { instruction.reverseLookup(it) }
+                .toSet()
+            println(s)
+            s
+        }
+        println(result)
+        TODO()
+    }
+
+    private fun Instruction.reverseLookup(y: Long): Sequence<Long> {
+        val instruction = this
+        return sequence {
+            when (val condition = instruction.condition) {
+                null -> when (instruction) {
+                    is Instruction.Plus -> yield(y - instruction.a)
+                    is Instruction.Minus -> yield(instruction.a - y)
+                }
+
+
+                is Condition.Gt -> {
+                    val b = condition.b
+                    val a = instruction.a
+                    when (instruction) {
+                        is Instruction.Plus -> {
+                            if (y <= b) {
+                                check(instruction.update(y) == y)
+                                yield(y)
+                            }
+                            if (y > a + b) {
+                                check(instruction.update(y - a) == y)
+                                yield(y - a)
+                            }
+                        }
+
+                        is Instruction.Minus -> {
+                            if (y <= b) {
+                                check(instruction.update(y) == y)
+                                yield(y)
+                            }
+                            if (y > a - b) {
+                                check(instruction.update(a - y) == y)
+                                yield(a - y)
+                            }
+                        }
+                    }
+                }
+
+                is Condition.Lt -> {
+                    val b = condition.b
+                    val a = instruction.a
+                    when (instruction) {
+                        is Instruction.Plus -> {
+                            if (y >= b) {
+                                check(instruction.update(y) == y)
+                                yield(y)
+                            }
+                            if (y < a + b) {
+                                check(instruction.update(y - a) == y)
+                                yield(y - a)
+                            }
+                        }
+
+                        is Instruction.Minus -> {
+                            if (y >= b) {
+                                check(instruction.update(y) == y)
+                                yield(y)
+                            }
+                            if (y > a - b) {
+                                check(instruction.update(a - y) == y) {
+                                    "${instruction.update(a - y)} vs $y"
+                                }
+                                yield(a - y)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -60,17 +152,5 @@ object Day11 {
         } else {
             error(instruction)
         }
-    }
-
-    fun solve1(input: Sequence<String>): Long {
-        return input.map { parseInstruction(it) }
-            .fold(2026L) { acc, instruction -> instruction.update(acc) }
-    }
-
-    fun solve2(input: Sequence<String>): Int {
-        val instructions = input.map { parseInstruction(it) }.toList()
-        val f: (Long) -> Long = { instructions.fold(it) { acc, instruction -> instruction.update(acc) } }
-
-        TODO()
     }
 }
