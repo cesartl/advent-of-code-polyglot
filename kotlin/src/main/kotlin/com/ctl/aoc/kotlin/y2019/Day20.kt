@@ -2,7 +2,6 @@ package com.ctl.aoc.kotlin.y2019
 
 import com.ctl.aoc.kotlin.utils.Dijkstra
 import com.ctl.aoc.kotlin.utils.PathingResult
-import com.ctl.aoc.util.JavaPriorityQueue
 import kotlin.math.abs
 
 object Day20 {
@@ -33,8 +32,7 @@ object Day20 {
         println(end)
         val result = Dijkstra.traverse(start = Node(maze.start), end = end,
                 nodeGenerator = { maze.neighboursRecursive(it) },
-                distance = { _, _ -> 1L },
-                queue = JavaPriorityQueue()
+                distance = { _, _ -> 1L }
         )
 
         return result.steps[end] ?: -1
@@ -75,8 +73,7 @@ object Day20 {
                 nodeGenerator = { n ->
                     foo(maze, n, pather)
                 },
-                distance = { x, y -> distance(x, y, pather, maze) },
-                queue = JavaPriorityQueue())
+                distance = { x, y -> distance(x, y, pather, maze) })
         return result.steps[end] ?: -1
     }
 
@@ -242,8 +239,7 @@ object Day20 {
             return pathingCache.computeIfAbsent(point) {
                 Dijkstra.traverse(start = point, end = null,
                         nodeGenerator = { maze.neighbours(it) },
-                        distance = { _, _ -> 1L },
-                        queue = JavaPriorityQueue())
+                        distance = { _, _ -> 1L })
             }
         }
     }

@@ -4,7 +4,6 @@ import com.ctl.aoc.kotlin.utils.Dijkstra
 import com.ctl.aoc.kotlin.utils.Position
 import com.ctl.aoc.kotlin.utils.findPath
 import com.ctl.aoc.kotlin.y2018.Day22.Tool.*
-import com.ctl.aoc.util.FibonacciHeap
 
 object Day22 {
     sealed class Region {
@@ -144,7 +143,7 @@ object Day22 {
         val start = CaveExploration(Position(0, 0), Region.Rocky, Torch)
         val end = CaveExploration(target, Region.Rocky, Torch)
 
-        val pathing = Dijkstra.traverse(start, end, nodeGenerator = { explorationMoves(cave, it) }, distance = { from, to -> explorationTime(from, to) }, queue = FibonacciHeap(), heuristic = { heuristic(it, target) })
+        val pathing = Dijkstra.traverse(start, end, nodeGenerator = { explorationMoves(cave, it) }, distance = { from, to -> explorationTime(from, to) }, heuristic = { heuristic(it, target) })
 //        val path = pathing.findPath(end)
         val p = pathing.findPath(end)
 

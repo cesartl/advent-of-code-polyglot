@@ -9,7 +9,6 @@ import com.ctl.aoc.kotlin.utils.Position
 import com.ctl.aoc.kotlin.utils.S
 import com.ctl.aoc.kotlin.utils.W
 import com.ctl.aoc.kotlin.utils.parseGrid
-import com.ctl.aoc.util.LazyPriorityQueueInt
 import kotlin.collections.get
 
 object Day10 {
@@ -121,8 +120,7 @@ object Day10 {
             end = { it?.robots == shelters },
             nodeGenerator = { state -> state.next(grid) },
             distance = { _, _ -> 1 },
-            heuristic = ::heuristic,
-            queue = LazyPriorityQueueInt(::heuristic)
+            heuristic = ::heuristic
         )
         println("Group done")
         return r.steps.entries.first { it.key.robots == shelters }.value.toLong()

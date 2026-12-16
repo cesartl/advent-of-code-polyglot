@@ -1,9 +1,6 @@
 package com.ctl.aoc.kotlin.utils
 
-import com.ctl.aoc.util.LazyPriorityQueue
-import com.ctl.aoc.util.LazyPriorityQueueInt
-import com.ctl.aoc.util.MinPriorityQueue
-import com.ctl.aoc.util.MinPriorityQueueInt
+import java.util.PriorityQueue
 
 typealias NodeGenerator<T> = (T) -> Sequence<T>
 typealias Distance<T> = (T, T) -> Long
@@ -45,7 +42,7 @@ private fun <T> MutliPathingResultInt<T>.findPaths(
     return sequence {
         val previous = result.previous[end]
         if (previous != null) {
-            previous.asSequence()?.forEach {
+            previous.asSequence().forEach {
                 yieldAll(findPaths(it).map { p -> p + end })
             }
         } else {
@@ -62,7 +59,6 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: Distance<T>,
         constraints: List<Constraint<T>> = listOf(),
-        queue: MinPriorityQueue<T> = LazyPriorityQueue(),
         heuristic: (T) -> Long = { 0 },
         debug: Boolean = false
     ): PathingResult<T> {
@@ -72,28 +68,31 @@ object Dijkstra {
         val visited = mutableSetOf<T>()
 
         steps[start] = 0
-        queue.insert(start, 0)
+        data class Entry<T>(val node: T, val cost: Long, val estimate: Long) {
+            val priority = cost + estimate
+        }
+
+        val queue = PriorityQueue(compareBy<Entry<T>> { it.priority }.thenBy { it.estimate })
+        queue.add(Entry(start, cost = 0, estimate = 0))
 
         var current: T? = null
 
-        while (!queue.isEmpty && (end == null || current != end) && constraintsMet(current, steps, constraints)) {
+        while (!queue.isEmpty() && (end == null || current != end) && constraintsMet(current, steps, constraints)) {
             if (debug) {
                 if (steps.size % 1000 == 0) {
                     println("steps: ${steps.size}")
                 }
             }
-            current = queue.extractMinimum()!!
+            val entry = queue.remove()
+            if (entry.cost != steps[entry.node]) continue
+
+            current = entry.node
             nodeGenerator(current).filter { !visited.contains(it) }.forEach { n ->
-                if (!queue.contains(n)) {
-                    queue.insert(n, Long.MAX_VALUE)
-                }
-                val stepsToCurrent = steps[current] ?: 0
-                val alt = stepsToCurrent + distance(current, n) // new distance to reach n
+                val alt = entry.cost + distance(current, n)
                 if (steps[n]?.let { alt < it } != false) {
-                    // the new distance is better
                     steps[n] = alt
                     prevs[n] = current
-                    queue.decreasePriority(n, alt + heuristic(n))
+                    queue.add(Entry(n, alt, heuristic(n)))
                 }
             }
             visited.add(current)
@@ -107,7 +106,6 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: DistanceInt<T>,
         constraints: List<ConstraintInt<T>> = listOf(),
-        queue: MinPriorityQueueInt<T> = LazyPriorityQueueInt(),
         heuristic: (T) -> Int = { 0 }
     ): PathingResultInt<T> {
         return traverseIntPredicate(
@@ -116,7 +114,6 @@ object Dijkstra {
             nodeGenerator,
             distance,
             constraints,
-            queue,
             heuristic
         )
     }
@@ -127,7 +124,6 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: DistanceInt<T>,
         constraints: List<ConstraintInt<T>> = listOf(),
-        queue: MinPriorityQueueInt<T> = LazyPriorityQueueInt(),
         heuristic: (T) -> Int = { 0 }
     ): PathingResultInt<T> {
         val steps = mutableMapOf<T, Int>()
@@ -136,23 +132,26 @@ object Dijkstra {
         val visited = mutableSetOf<T>()
 
         steps[start] = 0
-        queue.insert(start, 0)
+        data class Entry<T>(val node: T, val cost: Int, val estimate: Int) {
+            val priority = cost + estimate
+        }
+
+        val queue = PriorityQueue(compareBy<Entry<T>> { it.priority }.thenBy { it.estimate })
+        queue.add(Entry(start, cost = 0, estimate = 0))
 
         var current: T? = null
 
-        while (!queue.isEmpty && (!end(current)) && constraintsMetInt(current, steps, constraints)) {
-            current = queue.extractMinimum()!!
+        while (!queue.isEmpty() && !end(current) && constraintsMetInt(current, steps, constraints)) {
+            val entry = queue.remove()
+            if (entry.cost != steps[entry.node]) continue
+
+            current = entry.node
             nodeGenerator(current).filter { !visited.contains(it) }.forEach { n ->
-                if (!queue.contains(n)) {
-                    queue.insert(n, Int.MAX_VALUE)
-                }
-                val stepsToCurrent = steps[current] ?: 0
-                val alt = stepsToCurrent + distance(current, n) // new distance to reach n
+                val alt = entry.cost + distance(current, n)
                 if (steps[n]?.let { alt < it } != false) {
-                    // the new distance is better
                     steps[n] = alt
                     prevs[n] = current
-                    queue.decreasePriority(n, alt + heuristic(n))
+                    queue.add(Entry(n, alt, heuristic(n)))
                 }
             }
             visited.add(current)
@@ -166,7 +165,6 @@ object Dijkstra {
         nodeGenerator: NodeGenerator<T>,
         distance: DistanceInt<T>,
         constraints: List<ConstraintInt<T>> = listOf(),
-        queue: MinPriorityQueueInt<T> = LazyPriorityQueueInt(),
         heuristic: (T) -> Int = { 0 }
     ): MutliPathingResultInt<T> {
         val steps = mutableMapOf<T, Int>()
@@ -175,23 +173,27 @@ object Dijkstra {
         val visited = mutableSetOf<T>()
 
         steps[start] = 0
-        queue.insert(start, 0)
+        data class Entry<T>(val node: T, val cost: Int, val estimate: Int) {
+            val priority = cost + estimate
+        }
+
+        val queue = PriorityQueue(compareBy<Entry<T>> { it.priority }.thenBy { it.estimate })
+        queue.add(Entry(start, cost = 0, estimate = 0))
 
         var current: T? = null
 
-        while (!queue.isEmpty && (!end(current)) && constraintsMetInt(current, steps, constraints)) {
-            current = queue.extractMinimum()!!
+        while (!queue.isEmpty() && !end(current) && constraintsMetInt(current, steps, constraints)) {
+            val entry = queue.remove()
+            if (entry.cost != steps[entry.node]) continue
+
+            current = entry.node
             nodeGenerator(current).filter { !visited.contains(it) }.forEach { n ->
-                if (!queue.contains(n)) {
-                    queue.insert(n, Int.MAX_VALUE)
-                }
-                val stepsToCurrent = steps[current] ?: 0
-                val alt = stepsToCurrent + distance(current, n) // new distance to reach n
-                val existing = steps[n] ?: Int.MAX_VALUE
-                if (alt < existing) {
+                val alt = entry.cost + distance(current, n)
+                val existing = steps[n]
+                if (existing == null || alt < existing) {
                     steps[n] = alt
                     prevs[n] = setOf(current)
-                    queue.decreasePriority(n, alt + heuristic(n))
+                    queue.add(Entry(n, alt, heuristic(n)))
                 } else if (alt == existing) {
                     prevs[n] = prevs[n]!! + current
                 }

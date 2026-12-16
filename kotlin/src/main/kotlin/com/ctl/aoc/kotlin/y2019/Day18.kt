@@ -1,7 +1,6 @@
 package com.ctl.aoc.kotlin.y2019
 
 import com.ctl.aoc.kotlin.utils.*
-import com.ctl.aoc.util.JavaPriorityQueue
 import kotlin.math.abs
 
 object Day18 {
@@ -123,7 +122,6 @@ object Day18 {
                 end = null,
                 nodeGenerator = { generateNodes(it, grid) },
                 distance = { x: Node, y: Node -> distance(x, y, grid) },
-                queue = JavaPriorityQueue(),
                 constraints = listOf(constraint)
         )
         val (node, count) = steps.filter { it.key.keys.size == grid.keys.size }.minBy { it.value }?.toPair()!!
@@ -156,7 +154,6 @@ object Day18 {
                     }
                 },
                 distance = { x, y -> distance(x, y, grid) },
-                queue = JavaPriorityQueue(),
                 constraints = listOf(constraint)
         )
         val (node, count) = steps.filter { it.key.keys.size == grid.keys.size }.minBy { it.value }?.toPair()!!
