@@ -20,3 +20,7 @@ fun IntRange.rangeIntersect(other: IntRange): IntRange? {
 fun IntRange.includes(other: IntRange): Boolean {
     return this.first <= other.first && this.last >= other.last
 }
+
+fun LongRange.includes(other: LongRange): Boolean {
+    return this.first <= other.first && this.last >= other.last
+}

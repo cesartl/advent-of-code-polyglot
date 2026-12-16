@@ -1,5 +1,6 @@
 package com.ctl.aoc.kotlin.y2026
 
+import com.ctl.aoc.kotlin.utils.includes
 import kotlin.math.PI
 
 object Day11 {
@@ -40,89 +41,106 @@ object Day11 {
         }
     }
 
-    fun solve2(input: Sequence<String>): Int {
+    fun solve2(input: Sequence<String>): Long {
         val instructions = input.map { parseInstruction(it) }.toList()
 
-        val result = instructions.reversed().fold(setOf(2026L)) { acc, instruction ->
-            val s = acc.asSequence()
-                .flatMap { instruction.reverseLookup(it) }
-                .toSet()
-            println(s)
-            s
+        val result = instructions.reversed().fold(listOf(2026L..2026L)) { acc, instruction ->
+            combine(
+                acc.asSequence()
+                    .flatMap { instruction.reverseLookup(it) }
+                    .toList())
         }
-        println(result)
-        TODO()
+        println(result.size)
+        return result.sumOf { it.last - it.first + 1 }
     }
 
-    private fun Instruction.reverseLookup(y: Long): Sequence<Long> {
+    private fun Instruction.reverse(i: LongRange): LongRange = when (this) {
+        is Instruction.Plus -> (i.first - a)..(i.last - a)
+        is Instruction.Minus -> (a - i.last)..(a - i.first)
+    }
+
+    private fun Instruction.reverseLookup(i: LongRange): List<LongRange> {
         val instruction = this
-        return sequence {
-            when (val condition = instruction.condition) {
-                null -> when (instruction) {
-                    is Instruction.Plus -> yield(y - instruction.a)
-                    is Instruction.Minus -> yield(instruction.a - y)
+        val ranges = mutableListOf<LongRange>()
+        when (val condition = instruction.condition) {
+            null -> {
+                ranges.add(instruction.reverse(i))
+            }
+
+            is Condition.Gt -> {
+                val b = condition.b
+                val a = instruction.a
+                if (b in i) {
+                    ranges.add(i.first..b)
+                } else if (i.last <= b) {
+                    ranges.add(i)
                 }
-
-
-                is Condition.Gt -> {
-                    val b = condition.b
-                    val a = instruction.a
-                    when (instruction) {
-                        is Instruction.Plus -> {
-                            if (y <= b) {
-                                check(instruction.update(y) == y)
-                                yield(y)
-                            }
-                            if (y > a + b) {
-                                check(instruction.update(y - a) == y)
-                                yield(y - a)
-                            }
+                when (instruction) {
+                    is Instruction.Plus -> {
+                        if ((a + b) in i) {
+                            ranges.add(instruction.reverse((a + b + 1)..i.last))
+                        } else if (i.first > a + b) {
+                            ranges.add(instruction.reverse(i))
                         }
+                    }
 
-                        is Instruction.Minus -> {
-                            if (y <= b) {
-                                check(instruction.update(y) == y)
-                                yield(y)
-                            }
-                            if (y > a - b) {
-                                check(instruction.update(a - y) == y)
-                                yield(a - y)
-                            }
+                    is Instruction.Minus -> {
+                        if ((a - b) in i) {
+                            ranges.add(instruction.reverse(i.first until (a - b)))
+                        } else if (i.last < (a - b)) {
+                            ranges.add(instruction.reverse(i))
                         }
                     }
                 }
+            }
 
-                is Condition.Lt -> {
-                    val b = condition.b
-                    val a = instruction.a
-                    when (instruction) {
-                        is Instruction.Plus -> {
-                            if (y >= b) {
-                                check(instruction.update(y) == y)
-                                yield(y)
-                            }
-                            if (y < a + b) {
-                                check(instruction.update(y - a) == y)
-                                yield(y - a)
-                            }
+            is Condition.Lt -> {
+                val b = condition.b
+                val a = instruction.a
+
+                if (b in i) {
+                    ranges.add(b..i.last)
+                } else if (i.first >= b) {
+                    ranges.add(i)
+                }
+
+                when (instruction) {
+                    is Instruction.Plus -> {
+                        if ((a + b) in i) {
+                            ranges.add(instruction.reverse(i.first until a + b))
+                        } else if (i.last < a + b) {
+                            ranges.add(instruction.reverse(i))
                         }
+                    }
 
-                        is Instruction.Minus -> {
-                            if (y >= b) {
-                                check(instruction.update(y) == y)
-                                yield(y)
-                            }
-                            if (y > a - b) {
-                                check(instruction.update(a - y) == y) {
-                                    "${instruction.update(a - y)} vs $y"
-                                }
-                                yield(a - y)
-                            }
+                    is Instruction.Minus -> {
+                        if ((a - b) in i) {
+                            ranges.add(instruction.reverse((a - b + 1)..i.last))
+                        } else if (i.first > a - b) {
+                            ranges.add(instruction.reverse(i))
                         }
                     }
                 }
             }
         }
+        return ranges.filterNot { it.isEmpty() }
+    }
+
+    private fun combine(ranges: List<LongRange>): List<LongRange> = buildList {
+        var current: LongRange? = null
+        ranges.asSequence().sortedBy { it.first }.forEach { range ->
+            if (current == null) {
+                current = range
+            } else {
+                if(current.last + 1 == range.first){
+                    current = current.first .. range.last
+                }else if(!current.includes(range)){
+                    add(current)
+                    current = range
+                }
+            }
+        }
+        current?.let { add(it) }
     }
 
     private val plusRegex = """acc = acc [+] ([-\d]+)( if acc ([><]) ([-\d]+))?""".toRegex()
