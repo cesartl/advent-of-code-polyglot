@@ -22,6 +22,22 @@ data class Grid<T>(
         }
     }
 
+    fun dijkstra(start: Position, walls: Set<T>, nodeGenerator: NodeGenerator<Position>): PathingResult<Position> {
+        return Dijkstra.traverse(
+            start = start,
+            end = null,
+            nodeGenerator = {
+                nodeGenerator(it)
+                    .filter { p -> inScope(p) }
+                    .filter { p ->
+                        val t = map[p]
+                        t == null || !walls.contains(t)
+                    }
+            },
+            distance = { a, b -> 1L },
+        )
+    }
+
     fun emptyPointsInRange(): Sequence<Position> = pointsInRange().filterNot { map.containsKey(it) }
 
     fun display(missingChar: Char = '.'): String = buildString {
