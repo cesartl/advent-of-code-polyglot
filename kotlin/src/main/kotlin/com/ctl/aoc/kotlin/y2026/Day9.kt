@@ -2,6 +2,7 @@ package com.ctl.aoc.kotlin.y2026
 
 import com.ctl.aoc.kotlin.utils.E
 import com.ctl.aoc.kotlin.utils.Grid
+import com.ctl.aoc.kotlin.utils.GridBox
 import com.ctl.aoc.kotlin.utils.N
 import com.ctl.aoc.kotlin.utils.Orientation
 import com.ctl.aoc.kotlin.utils.Position
@@ -72,31 +73,31 @@ private fun buildMainboard(input: Sequence<String>): Grid<Char> {
     return grid
 }
 
-private fun Map<Position, Char>.allowedTraces(p: Position, mainboard: Grid<Char>): List<Char> {
+private fun Map<Position, Char>.allowedTraces(p: Position, gridBox: GridBox): List<Char> {
     return tracesPrintTime.keys.asSequence()
-        .filter { isAllowed(it, p, mainboard) }
+        .filter { isAllowed(it, p, gridBox) }
         .toList()
 }
 
-private fun Map<Position, Char>.isAllowed(trace: Char, p: Position, mainboard: Grid<Char>): Boolean {
+private fun Map<Position, Char>.isAllowed(trace: Char, p: Position, gridBox: GridBox): Boolean {
     val connections = trace.connect()?.toList()?.toSet() ?: error("no connections for $trace")
     val other = setOf(N, S, E, W) - connections
     val a = connections
         .asSequence()
         .map { it.move(p) }
-        .all { to -> mainboard.inScope(to) && canConnect(p, to, mainboard) }
+        .all { to -> gridBox.inScope(to) && canConnect(p, to, gridBox) }
     val b = other
         .asSequence()
         .map { it.move(p) }
-        .filter { mainboard.inScope(it) }
-        .none { to -> canConnect(p, to, mainboard, false) }
+        .filter { gridBox.inScope(it) }
+        .none { to -> canConnect(p, to, gridBox, false) }
     return a && b
 }
 
 private fun Map<Position, Char>.canConnect(
     from: Position,
     to: Position,
-    mainboard: Grid<Char>,
+    gridBox: GridBox,
     b: Boolean = true
 ): Boolean {
     val trace = this[to] ?: return b
@@ -104,7 +105,7 @@ private fun Map<Position, Char>.canConnect(
     return connections.toList()
         .asSequence()
         .map { it.move(to) }
-        .filter { mainboard.inScope(it) }
+        .filter { gridBox.inScope(it) }
         .any { it == from }
 }
 
@@ -117,7 +118,7 @@ object Day9 {
 
     private fun fillKnownTraces(input: Sequence<String>): Grid<Char> {
         val mainboard = buildMainboard(input)
-        println(mainboard.display())
+//        println(mainboard.display())
         val map = mainboard.map.toMutableMap()
         do {
             var updated = false
@@ -125,7 +126,7 @@ object Day9 {
                 mainboard.xRange.forEach { x ->
                     val p = Position(x, y)
                     if (!map.containsKey(p)) {
-                        val allowedTraces = map.allowedTraces(p, mainboard)
+                        val allowedTraces = map.allowedTraces(p, mainboard.gridBox)
                         if (allowedTraces.size == 1) {
                             updated = true
                             map[p] = allowedTraces.first()
@@ -143,35 +144,85 @@ object Day9 {
         val tracesCount = updatedMainboard.map.count { (_, c) -> c != '#' }
         val empty = updatedMainboard.emptyPointsInRange().count()
         val expectedLoopSize = tracesCount + empty
-        val full = backtrackMutable(updatedMainboard.map.toMutableMap(),updatedMainboard, expectedLoopSize) ?: error("couldn't build full board")
-        println(full.display())
+        val full = backtrack(updatedMainboard, expectedLoopSize) ?: error("couldn't build full board")
+//        println(full.display())
         return full.printTime()
     }
 
+    fun solve2Fast(input: Sequence<String>): Long {
+        val updatedMainboard = fillKnownTraces(input)
+        val tracesCount = updatedMainboard.map.count { (_, c) -> c != '#' }
+        val empty = updatedMainboard.emptyPointsInRange().count()
+        val expectedLoopSize = tracesCount + empty
+
+        val allowedTracesMap: MutableMap<Position, List<Char>> = updatedMainboard
+            .emptyPointsInRange()
+            .associateWith { updatedMainboard.map.allowedTraces(it, updatedMainboard.gridBox) }
+            .toMutableMap()
+
+        val board = MutableBoard(updatedMainboard.map.toMutableMap(), allowedTracesMap, updatedMainboard.gridBox)
+
+        val full = backtrackMutable(board, expectedLoopSize)
+            ?: error("couldn't build full board")
+//        println(full.display())
+        return full.printTime()
+    }
+
+    class MutableBoard(
+        val traces: MutableMap<Position, Char>,
+        val possibleTraces: MutableMap<Position, List<Char>>,
+        val gridBox: GridBox
+    ) {
+        fun mainboardView(): Grid<Char> {
+            return Grid(traces, gridBox)
+        }
+
+        fun setTrace(position: Position, trace: Char) {
+            traces[position] = trace
+        }
+
+        fun removePossibleTrace(position: Position) {
+            possibleTraces.remove(position)
+            recomputeAdjacentTraces(position)
+        }
+
+        fun undoTrace(position: Position) {
+            traces.remove(position)
+        }
+
+        fun undoPossibleTrace(position: Position) {
+            possibleTraces[position] = traces.allowedTraces(position, gridBox)
+            recomputeAdjacentTraces(position)
+        }
+
+        private fun recomputeAdjacentTraces(position: Position) {
+            position.adjacent()
+                .filter { gridBox.inScope(it) }
+                .filterNot { traces.containsKey(it) }
+                .forEach { p ->
+                    possibleTraces[p] = traces.allowedTraces(p, gridBox)
+                }
+        }
+    }
+
     private fun backtrackMutable(
-        map: MutableMap<Position, Char>,
-        mainboard: Grid<Char>,
+        board: MutableBoard,
         expectedLoopSize: Int
     ): Grid<Char>? {
-        val currentMainBoard = mainboard.copy(map = map)
-        val allowedTracesMap: Map<Position, List<Char>> = currentMainBoard
-            .emptyPointsInRange()
-            .associateWith { map.allowedTraces(it, currentMainBoard) }
-        if (allowedTracesMap.isEmpty()) {
-            return null
-        }
-        val p = allowedTracesMap.minBy { it.value.size }.key
-
-        allowedTracesMap.getValue(p).forEach { trace ->
-            val innerLoop = innerLoop(p, trace, currentMainBoard)
+        val p = board.possibleTraces.minBy { it.value.size }.key
+        board.possibleTraces.getValue(p).forEach { trace ->
+            board.setTrace(p, trace)
+            val innerLoop = innerLoopFast(p, board.traces)
             if (innerLoop == null) {
-                map[p] = trace
-                backtrackMutable(map, mainboard, expectedLoopSize)?.let { return it }
+                board.removePossibleTrace(p)
+                backtrackMutable(board, expectedLoopSize)?.let { return it }
+                board.undoTrace(p)
+                board.undoPossibleTrace(p)
             } else if (innerLoop == expectedLoopSize) {
-                map[p] = trace
-                return mainboard.copy(map = map)
+                board.setTrace(p, trace)
+                return board.mainboardView()
             }
-            map.remove(p)
+            board.undoTrace(p)
         }
         return null
     }
@@ -179,7 +230,7 @@ object Day9 {
     private fun backtrack(mainboard: Grid<Char>, expectedLoopSize: Int): Grid<Char>? {
         val allowedTracesMap: Map<Position, List<Char>> = mainboard
             .emptyPointsInRange()
-            .associateWith { mainboard.map.allowedTraces(it, mainboard) }
+            .associateWith { mainboard.map.allowedTraces(it, mainboard.gridBox) }
         if (allowedTracesMap.isEmpty()) {
             return null
         }
@@ -187,8 +238,6 @@ object Day9 {
 
         allowedTracesMap.getValue(p).forEach { trace ->
             val innerLoop = innerLoop(p, trace, mainboard)
-            val newMap = mainboard.map + (p to trace)
-            val next = mainboard.copy(map = newMap)
             if (innerLoop == null) {
                 val newMap = mainboard.map + (p to trace)
                 val next = mainboard.copy(map = newMap)
@@ -221,5 +270,27 @@ object Day9 {
                 .forEach { queue.addFirst(it) }
         }
         return visited.size
+    }
+
+    fun innerLoopFast(p: Position, traces: Map<Position, Char>): Int? {
+        var visitedCount = 0
+        var current = p
+        var previous: Position? = null
+        do {
+            visitedCount++
+            val (a, b) = traces[current]?.connect() ?: return null
+            val pa = a.move(current)
+            val pb = b.move(current)
+
+            val next = if (pa != previous) {
+                pa
+            } else {
+                pb
+            }
+            previous = current
+            current = next
+        } while (current != p)
+
+        return visitedCount
     }
 }

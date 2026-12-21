@@ -1,6 +1,7 @@
 package com.ctl.aoc.kotlin.y2026
 
 import com.ctl.aoc.kotlin.utils.InputUtils
+import com.ctl.aoc.kotlin.utils.timedMs
 import org.junit.jupiter.api.Test
 
 import org.junit.jupiter.api.Assertions.*
@@ -29,7 +30,8 @@ L...#...-.
 
     @Test
     fun solve2() {
-        println(Day9.solve2(example))
-        println(Day9.solve2(puzzleInput))
+//        println(Day9.solve2(example))
+//        println(timedMs { Day9.solve2(puzzleInput) })
+        println(timedMs { Day9.solve2Fast(puzzleInput) })
     }
 }

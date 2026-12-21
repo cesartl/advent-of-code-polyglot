@@ -1,17 +1,27 @@
 package com.ctl.aoc.kotlin.utils
 
-data class Grid<T>(
-    val map: Map<Position, T>,
+data class GridBox(
     val xRange: IntRange,
     val yRange: IntRange
 ) {
+    fun inScope(p: Position): Boolean {
+        val (x, y) = p
+        return x in xRange && y in yRange
+    }
+}
+
+data class Grid<T>(
+    val map: Map<Position, T>,
+    val gridBox: GridBox
+) {
+    val xRange: IntRange get() = gridBox.xRange
+    val yRange: IntRange get() = gridBox.yRange
 
     val topLeft = Position(xRange.first, yRange.first)
     val bottomRight = Position(xRange.last, yRange.last)
 
     fun inScope(position: Position): Boolean {
-        val (x, y) = position
-        return x in xRange && y in yRange
+        return gridBox.inScope(position)
     }
 
     fun pointsInRange(): Sequence<Position> = sequence {
@@ -63,7 +73,7 @@ fun <T> parseGrid(input: Sequence<String>, f: (Char) -> T?): Grid<T> {
     }
     val xRange = 0..<input.first().length
     val yRange = 0..<input.count { it.isNotEmpty() }
-    return Grid(map, xRange, yRange)
+    return Grid(map, GridBox(xRange, yRange))
 }
 
 fun parseGrid(input: Sequence<String>): Grid<Char> {
