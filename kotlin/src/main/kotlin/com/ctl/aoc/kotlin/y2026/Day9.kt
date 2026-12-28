@@ -181,26 +181,45 @@ object Day9 {
             traces[position] = trace
         }
 
-        fun removePossibleTrace(position: Position) {
-            possibleTraces.remove(position)
+        fun removePossibleTrace(position: Position): Map<Position, List<Char>> {
+            val oldValues = mutableMapOf<Position, List<Char>>()
+            possibleTraces.remove(position)?.let {
+                oldValues[position] = it
+            }
+            position.adjacent()
+                .forEach { p ->
+                    possibleTraces[p]?.let {
+                        oldValues[p] = it
+                    }
+                }
             recomputeAdjacentTraces(position)
+            return oldValues
         }
 
         fun undoTrace(position: Position) {
             traces.remove(position)
         }
 
-        fun undoPossibleTrace(position: Position) {
-            possibleTraces[position] = traces.allowedTraces(position, gridBox)
-            recomputeAdjacentTraces(position)
+        fun undoPossibleTrace(oldValues: Map<Position, List<Char>>) {
+            oldValues.forEach { (position, chars) ->
+                possibleTraces[position] = chars
+            }
         }
 
         private fun recomputeAdjacentTraces(position: Position) {
             position.adjacent()
                 .filter { gridBox.inScope(it) }
                 .filterNot { traces.containsKey(it) }
-                .forEach { p ->
-                    possibleTraces[p] = traces.allowedTraces(p, gridBox)
+                .forEach { neighbor ->
+                    val mustConnect = traces.canConnect(neighbor, position, gridBox)
+                    val previousOptions = possibleTraces[neighbor]!!
+                    val updated = previousOptions.filter { trace ->
+                        val (a, b) = trace.connect()!!
+                        val connects = a.move(neighbor) == position ||
+                                b.move(neighbor) == position
+                        connects == mustConnect
+                    }
+                    possibleTraces[neighbor] = updated
                 }
         }
     }
@@ -214,10 +233,10 @@ object Day9 {
             board.setTrace(p, trace)
             val innerLoop = innerLoopFast(p, board.traces)
             if (innerLoop == null) {
-                board.removePossibleTrace(p)
+                val old = board.removePossibleTrace(p)
                 backtrackMutable(board, expectedLoopSize)?.let { return it }
                 board.undoTrace(p)
-                board.undoPossibleTrace(p)
+                board.undoPossibleTrace(old)
             } else if (innerLoop == expectedLoopSize) {
                 board.setTrace(p, trace)
                 return board.mainboardView()
